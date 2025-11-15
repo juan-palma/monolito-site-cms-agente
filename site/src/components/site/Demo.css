@@ -1,0 +1,22 @@
+#demo ul{
+	width: fit-content;
+	text-align: left;
+	padding: 8px 24px;
+	list-style: circle;
+}
+#demo figure{
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	border-radius: 8px;
+}
+	#demo figure picture{
+		width: 100%;
+		height: 100%;
+		position: absolute;
+	}
+		#demo figure picture img{
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+		}

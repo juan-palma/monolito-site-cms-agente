@@ -1,0 +1,158 @@
+/*
+ * Estilos para el componente MenuSection | Styles for MenuSection component
+ * Componente genérico para menús de productos | Generic component for product menus
+ * Aplicable a restaurantes, bares, cafeterías, panaderías, etc.
+ * Applicable to restaurants, bars, cafes, bakeries, etc.
+ */
+
+/* ===== CONTENEDOR GENERAL | GENERAL CONTAINER ===== */
+#product-menu {
+	/* El contenedor usa bg-white desde el componente */
+}
+
+#product-menu p {
+	margin: 0;
+}
+
+/* ===== GRID DE PRODUCTOS | PRODUCTS GRID ===== */
+.menuGlobalWrap {
+	/* Grid responsivo definido en componente con Tailwind */
+}
+
+.menuItem {
+	/* Flex layout definido en componente */
+	transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.menuItem:hover {
+	transform: translateY(-4px);
+}
+
+/* ===== IMÁGENES DE PRODUCTOS | PRODUCT IMAGES ===== */
+#product-menu picture {
+	width: 100%;
+	aspect-ratio: 12/9;
+	border-radius: 8px;
+	overflow: hidden;
+}
+
+#product-menu img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: center;
+	transition: transform 0.3s ease;
+}
+
+.menuItem:hover img {
+	transform: scale(1.05);
+}
+
+/* ===== INFO DEL PRODUCTO | PRODUCT INFO ===== */
+.miniInfo {
+	/* Flex layout definido en componente */
+}
+
+.prodName {
+	font-weight: 600;
+	font-size: 1.1rem;
+	line-height: 1.3;
+	color: var(--ida-color-text-main, #333);
+}
+
+.precio {
+	font-weight: 700;
+	font-size: 1.1rem;
+	white-space: nowrap;
+	/* Color definido con Tailwind text-(--ida-color-main-first) */
+}
+
+.prodDesc {
+	/* Estilos base definidos con Tailwind */
+	line-height: 1.5;
+}
+
+/* ===== TEXTO INTRODUCTORIO Y DE CIERRE | INTRO AND CLOSING TEXT ===== */
+.info {
+	max-width: 800px;
+	line-height: 1.6;
+}
+
+.info p {
+	margin-bottom: 0.5rem;
+}
+
+.info p:last-child {
+	margin-bottom: 0;
+}
+
+/* ===== IMAGEN DECORADORA | DECORATOR IMAGE ===== */
+.end figure {
+	/* Width definido con Tailwind w-[80px] */
+	margin-bottom: 1rem;
+}
+
+.end figure img {
+	width: 100%;
+	height: auto;
+	object-fit: contain;
+}
+
+/* ===== RESPONSIVE | RESPONSIVE ===== */
+
+/* Tablet y móviles grandes | Tablet and large mobiles */
+@media (max-width: 768px) {
+	.prodName,
+	.precio {
+		font-size: 1rem;
+	}
+
+	#product-menu picture {
+		aspect-ratio: 4/3;
+	}
+}
+
+/* Móviles pequeños | Small mobiles */
+@media (max-width: 480px) {
+	.menuItem {
+		gap: 0.75rem;
+	}
+
+	.prodName {
+		font-size: 0.95rem;
+	}
+
+	.precio {
+		font-size: 0.95rem;
+	}
+
+	#product-menu picture {
+		aspect-ratio: 16/12;
+	}
+}
+
+/* ===== ESTADOS DE CARGA Y VACÍO | LOADING AND EMPTY STATES ===== */
+.menuGlobalWrap:empty::after {
+	content: "No hay productos disponibles";
+	display: block;
+	text-align: center;
+	padding: 2rem;
+	color: #999;
+	font-style: italic;
+}
+
+/* ===== ACCESIBILIDAD | ACCESSIBILITY ===== */
+@media (prefers-reduced-motion: reduce) {
+	.menuItem,
+	#product-menu img {
+		transition: none;
+	}
+
+	.menuItem:hover {
+		transform: none;
+	}
+
+	.menuItem:hover img {
+		transform: none;
+	}
+}

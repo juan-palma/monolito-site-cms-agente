@@ -1,0 +1,45 @@
+---
+import { renderLexicalToHTML } from "../../utils/renderLexicalToHTML";
+
+const { data } = Astro.props;
+const textLink = renderLexicalToHTML(data.textButton);
+const html = renderLexicalToHTML(data.info);
+const { title, content, call } = {
+	title: data.title,
+	content: html,
+	call: data.callToAction,
+};
+
+//console.log(data);
+---
+
+<div
+	class="anuncio"
+	data-title={title}
+	data-content={content}
+	data-call={call}
+	id="anuncio-{title}"
+>
+	<button class="anuncio-btn" set:html={textLink} />
+</div>
+
+<script>
+	import { openPopup } from "../../stores/popup";
+
+	// ⚡ Espera al DOM antes de buscar
+	document.addEventListener("DOMContentLoaded", () => {
+		const root = document.querySelector(
+			`#anuncio-${CSS.escape("{title}")}`,
+		);
+		if (!root) return;
+
+		const btn = root.querySelector(".anuncio-btn");
+		btn?.addEventListener("click", () => {
+			openPopup({
+				title: root.dataset.title,
+				content: root.dataset.content,
+				call: root.dataset.call,
+			});
+		});
+	});
+</script>

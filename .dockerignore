@@ -1,0 +1,26 @@
+# Ignorar todo por defecto
+**/*
+
+# Permitir específicamente lo necesario
+!cms/
+!site/
+!config/
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+
+# Excluir node_modules y archivos de desarrollo en las carpetas permitidas
+**/node_modules/
+**/.git/
+**/.env*
+**/env*
+**/dist/
+**/.next/
+#**/.astro/
+**/.DS_Store
+**/Thumbs.db
+**/logs/
+**/*.log
+**/.vscode/
+/cms/media/
+/cms/gallery/

@@ -1,0 +1,144 @@
+#footer .infoWrap picture{
+	width: 100%;
+	height: 100%;
+}
+	#footer .infoWrap img{
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+		object-position: center;
+	}
+
+#footer .infoWrap h3{
+	font-size: 140%;
+}
+#footer .icon{
+	transform: scale(1);
+	cursor: pointer;
+	transition: transform 180ms ease-out;
+}
+#footer .icon:hover{
+	transform: scale(1.3);
+}
+#footer p{
+	margin: 0;
+}
+
+
+#footer {
+    width: 100%;
+    height: fit-content;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+}
+	#footer .destello{
+		width: 100%;
+		height: 100vh;
+		/*position: absolute;*/
+		background-repeat: no-repeat;
+		background-position: center;
+		background-size: cover;
+	}
+	#footer .infoWrap{
+		height: fit-content;
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-start;
+		align-items: center;
+	}
+		
+
+
+#contacto{
+	width: 90%;
+	height: fit-content;
+	position: relative;
+	
+}
+
+
+
+
+
+
+
+
+
+footer .anuncio {
+    margin-top: 32px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    font-family: 'Aleo';
+}
+	footer .anuncio button {
+		appearance: none;
+		border: 0px none transparent;
+		background-color: inherit;
+		font-family: 'Cormorant Garamond';
+		padding: 4px 14px;
+		border-radius: 12px;
+		cursor: pointer;
+		transition: color 0.3s ease-in-out, background-color 0.3s ease-in-out;
+	}
+	footer .anuncio button:hover{
+		color: var(--ida-color-links-over);
+		background-color: var(--ida-color-fifth);
+	}
+	footer .anuncio .bolsaLink{
+		color: var(--ida-color-fourth);
+	}
+
+
+
+
+
+
+
+#footerLegales{
+	position: relative;
+	background-color: var(--ida-color-fifth);
+	text-align: center;
+	padding: 14px 4vw;
+	font-size: 88%;
+	color: var(--ida-color-fourth);
+}
+
+
+
+/*Estilos para el boton de WhatsApp*/
+@keyframes hover{
+		0% {
+			transform: translateY(5px) scale(0.98);
+		}
+		100% {
+			transform: translateY(-5px) scale(1);
+		}
+	}
+	#whats {
+		height: auto;
+		min-width: 82px;
+		display: block;
+		position: fixed;
+		top: auto;
+		left: auto;
+		right: 2vw;
+		bottom: 5vh;
+		width: 5vw;
+		contain: layout paint style;
+		will-change:transform, opacity;
+		z-index: 300;
+		transition: 200ms ease-in-out;
+		animation: 2s ease-in-out 0s infinite alternate none running hover;
+
+	}
+		#whats img{
+			width: 100%;
+			height: auto;
+		}

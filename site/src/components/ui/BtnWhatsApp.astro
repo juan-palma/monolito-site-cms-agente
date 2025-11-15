@@ -1,0 +1,11 @@
+---
+import TagImg from "../../_core/ui/TagImg.astro";
+
+const { icono, call } = Astro.props;
+---
+
+<div id="whats">
+	<a href={call} target="_blank">
+		<TagImg imageData={icono} options={{loading: "eager", fetchpriority: "high"}} />
+	</a>
+</div>

@@ -1,0 +1,12 @@
+---
+const {id=undefined, className=''} = Astro.props;
+---
+
+<section id={id} class=`section anchoFull ${className}`>
+	<div class="backFull">
+		<slot name="background" />
+	</div>
+	<div class="boxWrapLimit infoWrap">
+		<slot />
+	</div>
+</section>

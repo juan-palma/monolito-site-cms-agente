@@ -1,0 +1,23 @@
+# docker-compose.prod.yml
+name: ${APP_NAME}
+
+services:
+  monorepo:
+    image: "${URL_IMAGE_GHCR}"
+    container_name: "${APP_NAME}"
+    hostname: "idalibre"
+    env_file:
+      - .env.vps.embed
+
+    ports:
+      - "127.0.0.1:${APP_PORT_PAYLOAD}:3000"
+      - "127.0.0.1:${APP_PORT_ASTRO}:4321"
+    volumes:
+      - ${DIR_MEDIA}:/app/cms/media
+    networks:
+      - mongodb_shared_network
+    restart: unless-stopped
+
+networks:
+  mongodb_shared_network:
+    external: true

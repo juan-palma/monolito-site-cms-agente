@@ -1,0 +1,30 @@
+---
+import MainFooter from '../../components/site/MainFooter.astro';
+
+const { dataGlobal, dataFooter, dataBanners } = Astro.props;
+const linkUrlPowerby = dataGlobal.idalibre.textFooterLink || undefined;
+
+//console.log(dataFooter.body.footer);
+---
+
+<footer class="w-full">
+	<MainFooter dataGlobal={dataGlobal['general-site']} dataFooter={dataFooter.body.footer} dataBanners={dataBanners} />
+	<!-- informacion de ID.A libre, la empresa desarrolladora de este sitio web -->
+	<section class="powered-by">
+		<div class="capsula">
+			<div id="idalibreFooter">
+				<div class="powerbyinfo">
+					{linkUrlPowerby ? (
+						<a href={linkUrlPowerby} target="_blank" aria-label="powerby" title={dataGlobal.idalibre.textPowerby}>{dataGlobal.idalibre.textFooter}</a>
+					) : (
+						<span>{dataGlobal.idalibre.textFooter}</span>
+					)}
+					
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!--Cargas en el Footer-->
+	<slot />
+</footer>

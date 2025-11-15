@@ -1,0 +1,32 @@
+# --- siempre ---
+.git
+.gitignore
+Dockerfile
+docker-compose*.yml
+
+# dependencias y salidas
+node_modules
+.pnp*
+.yarn
+!.next
+out
+build
+coverage
+test-results
+playwright-report
+playwright
+blob-report
+
+# archivos grandes y temporales
+media
+*.tgz
+*.zip
+*.log
+
+# env vars
+.env*
+.vercel
+
+# carpetas del monorepo que no necesita el CMS
+../front
+../.github

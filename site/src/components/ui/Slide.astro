@@ -1,0 +1,123 @@
+---
+import TagPicture from "../../_core/ui/TagPicture.astro";
+import { crearIDValido } from "../../utils/crearIDValido";
+
+const { s, options, html } = Astro.props;
+//
+
+const sliderName = crearIDValido(s?.name);
+const textAlignes = {
+	"flex-start":"left",
+	"flex-end":"right",
+	"center":"center"
+}
+
+let clases = "";
+clases += s?.settings?.invertir ? "invertirOrden " : "";
+clases += s?.settings?.unaLinea ? "unaLinea " : "";
+clases += s?.settings?.unaLineaD ? "unaLineaD " : "";
+clases += s?.settings?.limite50 ? "limite50 " : "";
+clases += s?.settings?.absoluto ? "absoluto " : "";
+clases += s?.settings?.igualado ? "igualado " : "";
+
+let adminStyles = ""; 
+if(s?.styles?.titleColor && s?.styles?.titleColor !== ""){
+	adminStyles += `
+		.swiper .swiper-wrapper #${sliderName}.swiper-slide .wrapItem .wrapContent .info h1,
+		.swiper .swiper-wrapper #${sliderName}.swiper-slide .wrapItem .wrapContent .info h2,
+		.swiper .swiper-wrapper #${sliderName}.swiper-slide .wrapItem .wrapContent .info h3,
+		.swiper .swiper-wrapper #${sliderName}.swiper-slide .wrapItem .wrapContent .info h4,
+		.swiper .swiper-wrapper #${sliderName}.swiper-slide .wrapItem .wrapContent .info h5,
+		.swiper .swiper-wrapper #${sliderName}.swiper-slide .wrapItem .wrapContent .info h6{
+			color:${s?.styles?.titleColor};
+		}
+	`;
+}
+if(s?.styles?.textColor && s?.styles?.textColor !== ""){
+	adminStyles += `
+		.swiper .swiper-wrapper #${sliderName}.swiper-slide .wrapItem .wrapContent .info{
+			color:${s?.styles?.textColor};
+		}
+	`;
+}
+if(s?.settings?.justifyBlock && s?.settings?.justifyBlock !== ""){
+	adminStyles += `
+		.swiper .swiper-wrapper #${sliderName}.swiper-slide .wrapItem .wrapContent{
+			justify-content:${s?.settings?.justifyBlock};
+		}
+	`;
+}
+if(s?.settings?.justifyContent && s?.settings?.justifyContent !== ""){
+	
+	adminStyles += `
+		.swiper .swiper-wrapper #${sliderName}.swiper-slide .wrapItem .wrapContent .info{
+			align-items:${s?.settings?.justifyContent};
+			text-align:${textAlignes[s?.settings?.justifyContent]};
+		}
+	`;
+}
+if(s?.settings?.justifyImage && s?.settings?.justifyImage !== ""){
+	adminStyles += `
+		.swiper .swiper-wrapper #${sliderName}.swiper-slide .wrapItem .wrapContent .images .box{
+			justify-content:${s?.settings?.justifyImage};
+		}
+	`;
+}
+
+//console.info(s);
+---
+
+{(s?.styles?.titleColor || s?.styles?.textColor || s?.settings?.justifyBlock || s?.settings?.justifyContent || s?.settings?.justifyImage) && <style set:html={adminStyles} /> }
+
+<div id={sliderName} class={`swiper-slide ${clases}`} style={s?.styles && s?.styles !== "" && (`background-color:${s?.styles?.background_color}`)}>
+	<div class="wrapItem">
+		<div class="back w-full h-full absolute">
+			{s?.styles?.background_image && (
+				<div class="imgBackMain w-full h-full">
+				<TagPicture imageData={s?.styles?.background_image} {options} />
+			</div>
+			)}
+		</div>
+
+		<div class="containerSpaces">
+			<div class="sectionSpace"></div>
+			<div class="wrapContent ">
+			
+				<div class="idaCol info subpixel-antialiased" set:html={html} />
+			
+				{s?.images?.imagePrincipal && (
+					<div class="idaCol images">
+						
+						<div class="box" style={s?.images.maxWidth && s?.images.maxWidth !== "" && (`max-height:${s?.images.maxWidth}; min-height:${s?.images.maxWidth};`)}>
+							{s?.images?.hovers && s?.images?.hovers.length > 0 && s?.images?.hovers.map(h => {
+								if(h?.hover.position === 'below'){
+									return (
+										<div class="hoverBack absolute">
+											<TagPicture imageData={h?.hover?.image} options={{...options, size:options.sizeHover}} />
+										</div>
+									);
+								}
+							})}
+
+							<div class="imgMain relative">
+								<TagPicture imageData={s?.images?.imagePrincipal} {options} />
+							</div>
+
+							{s?.images?.hovers && s?.images?.hovers.length > 0 && s?.images?.hovers.map(h => {
+								if(h?.hover.position === 'on'){
+									return (
+										<div class="hoverFront absolute">
+											<TagPicture imageData={h?.hover?.image} options={{...options, size:options.sizeHover}} />
+										</div>
+									);
+								}
+							})}
+						</div>
+					</div>
+				)}
+
+			</div>
+			<div class="sectionSpace"></div>
+		</div>
+	</div>
+</div>

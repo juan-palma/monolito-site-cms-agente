@@ -1,0 +1,17 @@
+#galeria{
+	position: relative;
+}
+	#galeria .solido{
+		background-color: var(--ida-color-first);
+	}
+	#galeria .infoWrap{
+		font-family: var(--font-agenda);
+		text-align: center;
+	}
+		#galeria .infoWrap blockquote {
+			font-family: var(--font-blank-river);
+			color: var(--ida-color-fifth);
+			color: #da4c93;
+			font-size: 160%;
+			margin-top: 28px;
+		}

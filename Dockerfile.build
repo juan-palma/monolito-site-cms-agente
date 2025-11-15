@@ -1,0 +1,98 @@
+# Dockerfile para construir y ejecutar un monorepo con Payload CMS (Next.js) y Astro usando pnpm
+# --- Base
+FROM node:20.15.1-alpine AS base
+
+RUN apk add --no-cache libc6-compat ca-certificates procps \
+    && npm install -g pnpm@10 concurrently
+
+
+# --- Dependencias
+FROM base AS deps
+WORKDIR /app
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY cms/package.json ./cms/
+COPY site/package.json ./site/
+COPY config/package.json ./config/
+RUN pnpm install --frozen-lockfile
+
+
+# --- Build cms
+FROM base AS builder_cms
+WORKDIR /app
+# Pendiente de ver si no se requiere mas dependencias de cada carpeta interna de cms y site
+COPY --from=deps /app/node_modules ./node_modules
+COPY --from=deps /app/cms/node_modules ./cms/node_modules
+COPY --from=deps /app/package.json /app/pnpm-lock.yaml /app/pnpm-workspace.yaml ./
+COPY ./cms ./cms
+COPY ./config ./config
+
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV NEXT_DISABLE_ESLINT=1
+ARG NODE_ENV
+ARG PAYLOAD_SECRET
+ARG DATABASE_URI
+ARG PAYLOAD_PUBLIC_SERVER_URL
+
+RUN pnpm build:cms
+
+
+# --- Build site
+FROM base AS builder_website
+WORKDIR /app
+# Pendiente de ver si no se requiere mas dependencias de cada carpeta interna de cms y site
+COPY --from=deps /app/node_modules ./node_modules
+COPY --from=deps /app/site/node_modules ./site/node_modules
+COPY --from=deps /app/config/node_modules ./config/node_modules
+COPY --from=deps /app/package.json /app/pnpm-lock.yaml /app/pnpm-workspace.yaml ./
+COPY --from=builder_cms /app/cms ./cms
+COPY ./site ./site
+COPY ./config ./config
+
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV NEXT_DISABLE_ESLINT=1
+ARG NODE_ENV
+ARG ASTRO_SITE
+
+RUN pnpm build:site
+
+
+# --- Runner
+FROM base AS runner
+WORKDIR /app
+
+# Instalar modulos adicionales solo para etapas de desarrollo e inspeccion del contenedor.
+#RUN apk update && \
+#    apk add --no-cache bash curl nano
+
+
+# usuario sin privilegios
+#RUN addgroup -S nodejs && adduser -S nextjs -G nodejs
+
+# Copiar dependencias compartidas
+COPY --from=deps /app/package.json /app/pnpm-lock.yaml /app/pnpm-workspace.yaml ./
+COPY --from=deps /app/node_modules ./node_modules
+
+# Copiar archivos necesarios para Payload CMS (Next.js)
+COPY --from=builder_cms /app/cms/.next/standalone ./
+COPY --from=builder_cms /app/cms/.next/static ./cms/.next/static
+COPY --from=builder_cms /app/cms/public ./cms/public
+
+# Copiar archivos necesarios para Astro
+COPY --from=builder_website /app/site/dist ./site/dist
+COPY --from=builder_website /app/site/package.json ./site/
+COPY --from=builder_website /app/site/node_modules ./site/node_modules
+COPY --from=builder_website /app/site/dist/client/img ./cms/public/img
+
+
+
+# Crear directorio para media (Payload CMS)
+RUN mkdir -p ./cms/public
+RUN mkdir -p ./cms/media
+
+# Configurar entorno
+ARG APP_PORT_PAYLOAD
+ARG APP_PORT_ASTRO
+EXPOSE $APP_PORT_PAYLOAD $APP_PORT_ASTRO
+
+# Ejecutar ambos servidores
+CMD ["concurrently", "--kill-others-on-fail", "pnpm run:cms", "pnpm run:site"]

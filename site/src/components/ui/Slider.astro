@@ -1,0 +1,155 @@
+---
+import { renderLexicalToHTML } from "../../utils/renderLexicalToHTML";
+import Slide from "../ui/Slide.astro";
+
+const { sliders, options } = Astro.props;
+
+const breackPointsSliders = {
+	380:{
+		slidesPerView:options?.settings?.mostrarMobile || 1,
+		spaceBetween: options?.settings?.space || 0
+	},
+	480:{
+		slidesPerView:options?.settings?.mostrarTablet || 1,
+		spaceBetween: options?.settings?.space || 0
+	},
+	640:{
+		slidesPerView:options?.settings?.mostrarTablet || 1,
+		spaceBetween: options?.settings?.space || 0
+	},
+	980:{
+		slidesPerView:options?.settings?.mostrarDesktop || 1,
+		spaceBetween: options?.settings?.space || 0
+	}
+}
+
+const autoplay = (options?.settings?.retraso && options?.settings?.retraso > 0) ? {delay:options?.settings.retraso} : false;
+
+
+const updateOptionsSlider = {
+	slidesPerView:1,
+	breakpoints: breackPointsSliders,
+	autoplay:autoplay,
+	speed:options?.settings?.velocidad,
+	spaceBetween:options?.settings?.space,
+	...options?.slider
+}
+
+
+//console.log(sliders);
+---
+
+<astro-swiper>
+	<div class="swiper" data-options={JSON.stringify(updateOptionsSlider)} data-ns={sliders?.docs?.length}>
+		<!-- Additional required wrapper -->
+		<div class="swiper-wrapper">
+			<!-- Slides -->
+			{
+				sliders &&
+					sliders.docs.length > 0 &&
+					sliders.docs.map((s) => {
+						const html = renderLexicalToHTML(s.info);
+
+						return <Slide {s} {options} {html} />;
+					})
+			}
+		</div>
+
+		<div class="limit">
+			<!-- If we need pagination -->
+			<div class="swiper-pagination"></div>
+			<!-- If we need navigation buttons -->
+			<div class="swiper-button-prev"></div>
+			<div class="swiper-button-next"></div>
+			<!-- If we need scrollbar -->
+			<div class="swiper-scrollbar"></div>
+		</div>
+	</div>
+</astro-swiper>
+
+
+<script>
+	import Swiper from "swiper";
+	import {
+		Navigation,
+		Pagination,
+		Autoplay,
+		EffectFade,
+	} from "swiper/modules";
+	// import Swiper and modules styles
+	import "swiper/css";
+	import "swiper/css/navigation";
+	import "swiper/css/pagination";
+	import "swiper/css/effect-fade";
+
+	class AstroSwiper extends HTMLElement {
+		connectedCallback() {
+			const swiperWrap = this.querySelector(".swiper");
+			
+			function sliderHomeInicio() {
+				if (swiperWrap?.dataset?.ns <= 1) {
+					if (swiperWrap?.dataset?.ns > 0) {
+						swiperWrap?.querySelector(".swiper-slide").classList.add("activo");
+					}
+					return;
+				}
+				
+				// init Swiper:
+				const options = JSON.parse(swiperWrap?.dataset?.options);
+
+				const swiper = new Swiper(swiperWrap, {
+					init: false,
+					modules: [Navigation, Pagination, Autoplay, EffectFade],
+					speed: 800,
+					loop: true,
+
+					// If we need pagination
+					pagination: {
+						el: ".swiper-pagination",
+					},
+
+					// Navigation arrows
+					navigation: {
+						nextEl: ".swiper-button-next",
+						prevEl: ".swiper-button-prev",
+					},
+					...options,
+				});
+
+				swiper.on("afterInit", function (e) {
+					//console.info(e);
+					e.slides[e.realIndex].classList.add("activo");
+				});
+
+				swiper.on("slideChangeTransitionEnd", function (e) {
+					//console.info(e);
+					e.slides[e.previousSnapIndex].classList.remove("activo");
+					e.slides[e.snapIndex].classList.add("activo");
+				});
+
+				swiper.init();
+			}
+
+			const swipeTime = 600;
+			if (document.readyState === "complete") {
+				// Si ya está cargada, ejecutar después de un breve retraso
+				setTimeout(sliderHomeInicio, swipeTime);
+			} else {
+				// Si no está cargada, escuchar el evento de carga
+				const loadHandler = () => {
+					// Limpiar el event listener inmediatamente después de ejecutar
+					window.removeEventListener("load", loadHandler);
+
+					// Ejecutar después del retraso deseado
+					setTimeout(sliderHomeInicio, swipeTime);
+				};
+
+				// Agregar el event listener
+				window.addEventListener("load", loadHandler);
+			}
+		}
+	}
+
+	customElements.define("astro-swiper", AstroSwiper);
+
+</script>

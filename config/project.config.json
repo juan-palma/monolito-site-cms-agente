@@ -1,0 +1,214 @@
+{
+  "$schema": "./project.config.schema.json",
+  "project": {
+    "name": "Cafetería Site",
+    "version": "1.0.0",
+    "type": "restaurant",
+    "description": "Sistema de gestión de contenido para cafetería con menú de productos",
+    "created": "2024-11-14",
+    "author": "ID.A libre"
+  },
+
+  "core": {
+    "cms": {
+      "collections": ["Users", "Media", "Responsive"],
+      "globals": ["System", "GeneralSite", "Footer"]
+    },
+    "site": {
+      "layouts": ["Layout", "Section", "SectionNoMargin", "Nav", "Footer"],
+      "components": ["TagPicture", "TagImg", "Loader"]
+    }
+  },
+
+  "features": {
+    "product-menu": {
+      "enabled": true,
+      "version": "2.0.0",
+      "config": {
+        "labels": {
+          "singular": "Platillo",
+          "plural": "Platillos"
+        },
+        "features": {
+          "showVariants": false,
+          "showDiscounts": false,
+          "enableAttributeGroups": true,
+          "enableMiniatureDesc": false,
+          "enableDetailedView": false,
+          "enableMedia": true,
+          "enableRichDescription": true,
+          "enableStoryMode": false
+        },
+        "display": {
+          "requireImage": false,
+          "showPriceByDefault": true,
+          "enablePopupDetail": false
+        },
+        "globalSection": {
+          "enableCategoryFilter": true,
+          "enableIntroText": true,
+          "enableDecoratorImage": true,
+          "enableClosingText": true
+        }
+      },
+      "note": "Sistema genérico de menú de productos con grupos de atributos configurables"
+    },
+    "gallery-images": {
+      "enabled": true,
+      "version": "1.0.0",
+      "config": {},
+      "note": "Galería de imágenes responsive"
+    },
+    "sliders": {
+      "enabled": true,
+      "version": "1.0.0",
+      "config": {
+        "enableAutoplay": true,
+        "enableNavigation": true
+      },
+      "note": "Sistema de carruseles/sliders para banners"
+    },
+    "hero-intro": {
+      "enabled": true,
+      "version": "1.0.0",
+      "config": {},
+      "note": "Sección de introducción con slider principal"
+    },
+    "about-history": {
+      "enabled": true,
+      "version": "1.0.0",
+      "config": {},
+      "note": "Sección de historia/sobre nosotros"
+    },
+    "demo-section": {
+      "enabled": true,
+      "version": "1.0.0",
+      "config": {},
+      "note": "Sección demo con imágenes y texto"
+    },
+    "extras-slider": {
+      "enabled": true,
+      "version": "1.0.0",
+      "config": {},
+      "note": "Slider de extras/productos adicionales"
+    },
+    "destacados-slider": {
+      "enabled": true,
+      "version": "1.0.0",
+      "config": {},
+      "note": "Slider de productos destacados"
+    },
+    "diferentes-section": {
+      "enabled": true,
+      "version": "1.0.0",
+      "config": {},
+      "note": "Sección qué nos hace diferentes"
+    },
+    "ofertas-slider": {
+      "enabled": true,
+      "version": "1.0.0",
+      "config": {},
+      "note": "Slider de ofertas"
+    },
+    "contact-form": {
+      "enabled": true,
+      "version": "1.0.0",
+      "config": {},
+      "note": "Sistema de contactos"
+    },
+    "branches-locations": {
+      "enabled": true,
+      "version": "1.0.0",
+      "config": {},
+      "note": "Gestión de sucursales"
+    },
+    "banners-system": {
+      "enabled": true,
+      "version": "1.0.0",
+      "config": {},
+      "note": "Sistema de banners promocionales"
+    },
+    "relleno-images": {
+      "enabled": true,
+      "version": "1.0.0",
+      "config": {},
+      "note": "Imágenes decorativas sin responsive"
+    }
+  },
+
+  "pageHome": {
+    "sections": [
+      {
+        "id": "hero-intro",
+        "order": 1,
+        "data": "intro",
+        "enabled": true
+      },
+      {
+        "id": "about-history",
+        "order": 2,
+        "data": "entrada",
+        "enabled": true
+      },
+      {
+        "id": "demo-section",
+        "order": 3,
+        "data": "demo",
+        "enabled": true
+      },
+      {
+        "id": "extras-slider",
+        "order": 4,
+        "data": "extra",
+        "enabled": true
+      },
+      {
+        "id": "product-menu",
+        "order": 5,
+        "data": "menu",
+        "enabled": true,
+        "note": "Primera sección de menú"
+      },
+      {
+        "id": "destacados-slider",
+        "order": 6,
+        "data": "destacados",
+        "enabled": true
+      },
+      {
+        "id": "diferentes-section",
+        "order": 7,
+        "data": "diferentes",
+        "enabled": true
+      },
+      {
+        "id": "ofertas-slider",
+        "order": 8,
+        "data": "ofertas",
+        "enabled": true
+      },
+      {
+        "id": "product-menu",
+        "order": 9,
+        "data": "antojo",
+        "enabled": true,
+        "note": "Segunda sección de menú (antojo)"
+      }
+    ]
+  },
+
+  "locale": {
+    "default": "es-MX",
+    "supported": ["es-MX", "en-US"],
+    "fallback": "es-MX"
+  },
+
+  "notes": {
+    "phase1": "✅ Estructura base implementada - Componentes CORE separados",
+    "nextSteps": [
+      "FASE 2: Extraer features a _library/",
+      "FASE 3: Crear sistema de generación dinámica",
+      "FASE 4: Implementar CLI de gestión"
+    ]
+  }
+}

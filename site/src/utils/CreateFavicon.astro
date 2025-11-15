@@ -1,0 +1,22 @@
+---
+import type { GeneralSite, Media } from "cms";
+
+interface Props {
+	favicon?: GeneralSite["head"]["headsBase"]["favicon"]
+}
+const { favicon } = Astro.props;
+
+const Tag = 'link';
+const favis = favicon;
+type HtmlAttributes = Record<string, string | Media | URL>;
+---
+
+{favis && favis.map(({ rel, href, attributes }) => {
+  const cadena: HtmlAttributes = {};
+  cadena.rel = rel;
+  cadena.href = href.url;
+  attributes?.forEach(({ attributeTag, valueAttributeTag }) => {
+    cadena[attributeTag] = valueAttributeTag;
+  });
+  return <Tag {...cadena} />;
+})}

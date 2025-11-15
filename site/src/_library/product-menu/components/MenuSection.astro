@@ -1,0 +1,95 @@
+---
+// Componente genérico para sección de menú de productos | Generic component for product menu section
+// Configurable para restaurantes, bares, cafeterías, panaderías, etc.
+// Configurable for restaurants, bars, cafes, bakeries, etc.
+
+import Section from "../../../_core/layouts/Section.astro";
+import { renderLexicalToHTML } from '../../../utils/renderLexicalToHTML';
+import { cmsCollections } from "../../../actions/cmsCollections";
+import TagPicture from "../../../_core/ui/TagPicture.astro";
+import "../styles/MenuSection.css";
+
+interface Props {
+	data: {
+		h2?: string
+		text?: any
+		areas?: string
+		images?: {
+			decorador?: any
+		}
+		textIconoEnd?: any
+	}
+}
+
+const { data } = Astro.props
+
+const region = (Astro.currentLocale || "es-MX") as "es-MX";
+const products = await cmsCollections.get('product-menu', data?.areas, region);
+const introHtml = data?.text ? renderLexicalToHTML(data.text) : '';
+const closingHtml = data?.textIconoEnd ? renderLexicalToHTML(data.textIconoEnd) : '';
+---
+
+<Section id="product-menu" className="z-1 bg-white">
+	<div class="mainContain">
+		<div class="sectionSpace"></div>
+		<div class="mainBoxInfo w-full flex flex-col items-center">
+			<!-- Título de la sección | Section title -->
+			{data?.h2 && (
+				<h2 class="style2 text-center idaAniFade fadeInOnScroll" data-direccion="izquierda" data-duracion="1">
+					{data.h2}
+				</h2>
+			)}
+
+			<!-- Texto introductorio (opcional) | Intro text (optional) -->
+			{introHtml && introHtml !== "" && (
+				<div class="info mt-4 mb-6" set:html={introHtml}></div>
+			)}
+
+			<!-- Grid de productos | Products grid -->
+			<div class="menuGlobalWrap w-full pt-8 pb-10 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-10">
+				{products?.docs && products.docs.length > 0 && products.docs.map(product => (
+					<div class="menuItem flex flex-col gap-4">
+						<!-- Imagen principal | Main image -->
+						{product?.mainImage && (
+							<figure class="w-full">
+								<TagPicture imageData={product.mainImage} options={{size:'33vw'}} />
+							</figure>
+						)}
+
+						<!-- Info del producto | Product info -->
+						<div class="miniInfo w-full flex gap-5 justify-between">
+							<p class="prodName">{product.name}</p>
+							{product.price !== undefined && product.price !== null && (
+								<p class="precio text-(--ida-color-main-first) font-bold">
+									{`$${product.price.toFixed(2)}`}
+								</p>
+							)}
+						</div>
+
+						<!-- Descripción corta (opcional) | Short description (optional) -->
+						{product.shortDescription && (
+							<p class="prodDesc text-sm text-gray-600">
+								{product.shortDescription}
+							</p>
+						)}
+					</div>
+				))}
+			</div>
+
+			<!-- Sección de cierre con imagen decoradora (opcional) | Closing section with decorator image (optional) -->
+			{(data?.images?.decorador || closingHtml) && (
+				<div class="end text-center flex flex-col items-center">
+					{data?.images?.decorador && (
+						<figure class="w-[80px]">
+							<TagPicture imageData={data.images.decorador} options={{size:'33vw'}} />
+						</figure>
+					)}
+					{closingHtml && closingHtml !== "" && (
+						<div class="info mt-4 text-(--ida-color-main-first)" set:html={closingHtml}></div>
+					)}
+				</div>
+			)}
+		</div>
+		<div class="sectionSpace"></div>
+	</div>
+</Section>

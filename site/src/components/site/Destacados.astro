@@ -1,0 +1,21 @@
+---
+import SectionNoMargin from "../../_core/layouts/SectionNoMargin.astro";
+import { cmsCollections } from "../../actions/cmsCollections";
+import SliderServer from "../ui/SliderServer.astro";
+//import  { generateResponsiveBackground }  from "../../lib/imageCssFilter";
+import "./Destacados.css";
+
+const { data } = Astro.props;
+//const gradienteStyle = generateResponsiveBackground(data?.fondo_gradiente?.sizes, 'webp', '#inicio .backFull .gradiente');
+
+const region = (Astro.currentLocale || "es-MX") as "es-MX";
+const sliders = await cmsCollections.get('sliders', data?.settings?.categoria, region);
+const autoplay = (data?.settings?.retraso && data?.settings?.retraso > 0) ? {delay:data.settings.retraso} : false;
+
+//console.log(html);
+//onsole.log(data);
+---
+
+<SectionNoMargin id="Destacados">
+	<SliderServer {sliders} options={{size:'50vw'}} />
+</SectionNoMargin>

@@ -1,0 +1,58 @@
+---
+import { config } from "cms";
+import NavMenu from '../../components/ui/NavMenu.svelte';
+import type { GeneralSite } from "cms";
+import '../../components/ui/NavMenu.css'
+
+const vConfig = await config;
+
+interface Props {
+	generalSite: GeneralSite['general-site'];
+}
+
+const { generalSite } = Astro.props;
+
+const links = generalSite?.menuBlock?.menus?.map(({menuText, menuLink, newTab, idCSS, className}) => {
+  return {
+    label:menuText,
+    href:menuLink,
+    target: newTab ? '_blank' : '_self',
+	idCSS:idCSS,
+	className:className
+  }
+});
+
+//console.log(generalSite.menuBlock.menus);
+---
+<nav class="anchoFull desenfocar">
+	<div class="boxWrapLimit">
+		<div class="capsula">
+			<div id="logotipo">
+				<a href="./" target="_parent" title="Ir al Home">
+					<figure>
+						<picture>
+							<source srcset={generalSite?.marca?.logo_nav?.url} />
+							<img
+								src={generalSite?.marca?.logo_nav?.url}
+								alt={generalSite?.marca?.logo_nav?.alt}
+								width={generalSite?.marca?.logo_nav?.width}
+								height={generalSite?.marca?.logo_nav?.height}
+								loading="eager"
+								decoding="async"
+								fetchpriority="high"
+							/>
+						</picture>
+					</figure>
+				</a>
+				<div class="navMarcaSlogan">
+					{generalSite?.marca?.brandText}
+				</div>
+			</div>
+			<div class="box">
+				<div id="menus">
+					<NavMenu {links} lenguajes={{locales:vConfig.localization.locales, currentLocale:Astro.currentLocale}} client:idle={{timeout: 300}} />
+				</div>
+			</div>
+		</div>
+	</div>
+</nav>

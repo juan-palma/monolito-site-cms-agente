@@ -1,0 +1,62 @@
+---
+import type { GeneralSite, PageHome } from "cms";
+import { metaTagSchema } from "../../zod/payload/tagsSchemas";
+
+interface Props {
+	tagName: string;
+	tagAttributes?:
+		| GeneralSite["head"]["metas"]["meta"]
+		| GeneralSite["head"]["links"]
+		| GeneralSite["head"]["scripts"]
+		| GeneralSite["head"]["css"];
+
+	//metasPageTags?: PageHome["head"]["metas"],
+	//linksPageTags?: PageHome["head"]["links"],
+	//scriptsPageTags?: PageHome["head"]["scripts"],
+	//cssPageTags?: PageHome["head"]["css"],
+}
+
+type HtmlAttributes = Record<string, string>;
+
+
+const { tagName = "", tagAttributes } = Astro.props;
+const safeMegaTags = metaTagSchema.array().parse(tagAttributes);
+---
+
+{
+    safeMegaTags &&
+        safeMegaTags.map(({ attributes, valueTag }) => {
+            // Tu lógica para construir los atributos está perfecta.
+            const cadena: HtmlAttributes = {};
+            attributes?.forEach(({ attributeTag, valueAttributeTag }) => {
+                cadena[attributeTag] =
+                    valueAttributeTag == "-" ? "" : valueAttributeTag;
+            });
+
+            switch (tagName) {
+                case "script":
+                    return valueTag ? (
+                        <script {...cadena} set:html={valueTag} />
+                    ) : (
+                        <script {...cadena} />
+                    );
+
+                case "style":
+                    return valueTag ? (
+                        <style {...cadena} set:html={valueTag} />
+                    ) : (
+                        <style {...cadena} />
+                    );
+                
+                case "meta":
+                    return <meta {...cadena} />;
+
+                case "link":
+                    return <link {...cadena} />;
+                
+                default:
+                    // Es buena práctica tener un caso por defecto.
+                    return null;
+            }
+        })
+}

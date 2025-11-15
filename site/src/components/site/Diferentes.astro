@@ -1,0 +1,43 @@
+---
+import Section from "../../_core/layouts/Section.astro";
+import { renderLexicalToHTML } from '../../utils/renderLexicalToHTML';
+import TagPicture from "../../_core/ui/TagPicture.astro";
+import "./Diferentes.css";
+
+const { data } = Astro.props;
+
+
+//console.log(html);
+//console.log(data);
+---
+
+<Section id="diferentes" className="z-1 bg-white">
+	<div class="mainContain">
+		<div class="sectionSpace"></div>
+		<div class="mainBoxInfo w-full flex flex-col items-center gap-10">
+			<div class="w-fit max-w-fit inline-flex">
+				<h2
+					class="style2 text-center idaAniFade fadeInOnScroll"
+					data-direccion="abajo"
+					data-duracion="1"
+				>
+					{data?.h2}
+				</h2>
+			</div>
+			<div class="diferencias w-full flex flex-row flex-wrap justify-around basis-1 idaAniFade idaAniFadeGrupo" data-direccion="arriba" data-retraso=".3" data-grupo="fadeItems" data-grupo-retraso=".2">
+				{data?.diferencia && data?.diferencia.length > 0 && data?.diferencia.map(i => {
+					const html = renderLexicalToHTML(i?.text);
+					return (
+						<div class="fadeInOnScroll fadeItems min-w-full  sm:min-w-1/2 md:min-w-1/3 xl:min-w-1/3 shrink flex-1 p-6 flex flex-col justify-center items-center gap-6">
+							<figure class="w-20 h-full flex justify-center items-center">
+								<TagPicture imageData={i.icono} options={{size:'30vw'}} />
+							</figure>
+							<div class="info" set:html={html}></div>
+						</div>
+					);
+				})}
+			</div>
+		</div>
+		<div class="sectionSpace"></div>
+	</div>
+</Section>

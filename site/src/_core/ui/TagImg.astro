@@ -1,0 +1,26 @@
+---
+const { imageData, options } = Astro.props;
+
+const optionsUsed = {
+	loading: "lazy",
+	decoding: "async",
+	fetchpriority: "auto",
+	dataPop: undefined,
+	...options
+};
+
+
+
+//{(e) => openPopup({content:`<img src="${e.target.dataset.pop}" class="fotoGal" style="max-width: 100%; max-height: 100%;" />`})}
+---
+<img
+	src={imageData?.url}
+	alt={imageData?.alt}
+	width={imageData?.width}
+	height={imageData?.height}
+	loading={optionsUsed?.loading}
+	decoding={optionsUsed?.decoding}
+	fetchpriority={optionsUsed?.fetchpriority}
+	data-pop={optionsUsed?.dataPop || null}
+/>
+

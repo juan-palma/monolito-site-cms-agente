@@ -1,0 +1,32 @@
+.cssPoliticas .popup-content {
+    max-width: 80vw;
+    margin-top: 26px;
+    padding: 24px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+	.cssPoliticas .popup-content ul {
+		list-style: inside;
+		padding: 40px;
+		font-family: 'Aleo';
+		color: lightcoral;
+	}
+	.cssPoliticas .popup-content p:last-of-type{
+		width: 80%;
+		font-size: 90%;
+	}
+
+
+@media screen and (orientation:portrait){
+	.cssPoliticas .popup-content {
+		 max-width: inherit;
+	}
+		.cssPoliticas .popup-content ul {
+			margin: 28px 0px;
+			padding: 0px;
+		}
+		.cssPoliticas .popup-content p:last-of-type{
+			width: 100%;
+		}
+}

@@ -1,0 +1,121 @@
+---
+import type { LayoutProps } from "../../types/payloadTypes";
+import { config } from "cms";
+import { Font } from 'astro:assets';
+
+import Nav from "./Nav.astro";
+import Footer from "./Footer.astro";
+import Hero from "../../layouts/Hero.astro";
+import Scripts from "../../utils/InsertScripts.astro";
+import Loader from "../ui/Loader.astro";
+
+import { mergeHeadData } from "../../lib/mergeHeadData";
+import CreateTags from "../../utils/CreateTags.astro";
+import TranslateFlang from "../../components/ui/TranslateFlang.astro";
+import CreateFavicon from "../../utils/CreateFavicon.astro";
+
+import FadeOnScrollUtil from "../../components/fx/FadeOnScrollUtil.svelte";
+import { openPopup } from "../../stores/popup";
+
+import "../../styles/global.css";
+import '../../assets/css/main.css';
+
+
+
+interface Props extends LayoutProps {}
+const { dataSystem, dataGlobal, data, dataFooter, dataContacts, dataBanners } = Astro.props;
+
+const pageUrl = import.meta.env.SITE + Astro.url.pathname || '';
+const { head, body, footer, headsBase, } = await mergeHeadData(
+	dataGlobal.head,
+	data.head,
+	pageUrl,
+);
+
+const scriptsHead = [
+	//`${import.meta.env.BASE_URL}js/librerias/fontawesome.js`,
+	//`${import.meta.env.BASE_URL}js/librerias/solid.min.js`,
+	//`${import.meta.env.BASE_URL}js/librerias/brands.min.js`,
+];
+const scriptsBody = [];
+const scriptsFooter = [];
+
+const cssHead = [];
+const cssBody = [];
+const cssFooter = [];
+
+const vConfig = await config;
+const myCharset = (dataGlobal?.head?.headsBase?.charset && dataGlobal?.head?.headsBase?.charset !== "") ? dataGlobal?.head?.headsBase?.charset : "utf-8";
+
+//console.log(dataGlobal);
+---
+<head>
+	<meta charset={myCharset}>
+	<title>{headsBase?.title}</title>
+	<!-- Link for Lenguages tagas hreflang -->
+	<TranslateFlang codigos={vConfig?.localization?.localeCodes} defaultLeng={vConfig?.localization?.defaultLocale} />
+	<!-- Meta tagas -->
+	<CreateTags tagName="meta" tagAttributes={head?.metas?.meta} />
+	<!-- Favicon -->
+	<CreateFavicon favicon={dataGlobal?.head?.headsBase?.favicon} />
+	<!-- Links tagas -->
+	<CreateTags tagName="link" tagAttributes={head?.links?.link} />
+	<!-- Script tagas -->
+	<CreateTags tagName="script" tagAttributes={head?.scripts?.script} />
+
+	<!-- fonts -->
+	<Font cssVariable='--font-sen' preload />
+	<Font cssVariable='--font-barlow-condensed' preload />
+	<Font cssVariable='--font-literata' preload />
+
+	<!-- CSS -->
+
+	<!--<CssBasicCMS dataGlobal={dataGlobal} />-->
+	<link rel="preload" href={`/css/${dataSystem.head.nombreArchivoCSS}`} as="style">
+	<link rel="stylesheet" href={`/css/${dataSystem.head.nombreArchivoCSS}`}>
+	<CreateTags tagName="style" tagAttributes={head?.css?.css} />
+	<!-- Site Map -->
+	<link rel="sitemap" href="/sitemap-index.xml" />
+</head>
+
+<body>
+	
+	<CreateTags tagName="script" tagAttributes={body?.scripts?.script} />
+	<CreateTags tagName="style" tagAttributes={body?.css?.css} />
+	
+
+	<div id="bodyContainer">
+		
+		<Loader />
+		<Nav generalSite={dataGlobal['general-site']} />
+		<Hero data={data?.body} dataContacts={dataContacts} />
+		
+		<Footer dataGlobal={dataGlobal} dataFooter={dataFooter} dataBanners={dataBanners}>
+			<CreateTags tagName="style" tagAttributes={footer?.css?.css} />
+			<Scripts scripts={scriptsHead} />
+			<CreateTags tagName="script" tagAttributes={footer?.scripts?.script} />
+		</Footer>
+		
+	</div>
+
+	<FadeOnScrollUtil client:idle={{timeout: 200}} />
+
+	<script>
+		//Script para el popup de las imagenes
+		import { openPopup } from "../../stores/popup";
+
+		const imgElements = document.querySelectorAll('img[data-pop]');
+		if (imgElements) {
+			imgElements.forEach(img => {
+				img.addEventListener('click', (e) => {
+					const popContent = e.target.dataset.pop;
+					if (popContent) {
+						openPopup({
+							content: `<div style="text-align: center;"><img src="${popContent}" class="fotoGal" style="max-width: 100%; max-height: 100%;" /></div>`,
+						});
+					}
+				});
+			});
+		}
+	</script>
+</body>

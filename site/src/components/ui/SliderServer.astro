@@ -1,0 +1,16 @@
+---
+import { renderLexicalToHTML } from "../../utils/renderLexicalToHTML";
+import Slider from "../ui/Slider.astro";
+import Slide from "../ui/Slide.astro";
+
+const { sliders, options } = Astro.props;
+const html = renderLexicalToHTML(sliders?.docs[0]?.info);
+---
+
+<Slider {sliders} {options} server:defer>
+	<div slot="fallback" class="swiper">
+		<div class="swiper-wrapper">
+			<Slide s={sliders?.docs[0]} {options} {html} />
+		</div>
+	</div>
+</Slider>

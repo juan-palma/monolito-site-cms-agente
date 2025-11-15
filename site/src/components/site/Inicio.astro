@@ -1,0 +1,71 @@
+---
+import SectionNoMargin from "../../_core/layouts/SectionNoMargin.astro";
+import { cmsCollections } from "../../actions/cmsCollections";
+import SliderServer from "../ui/SliderServer.astro";
+//import  { generateResponsiveBackground }  from "../../lib/imageCssFilter";
+import "./Inicio.css";
+
+const { data } = Astro.props;
+//const gradienteStyle = generateResponsiveBackground(data?.fondo_gradiente?.sizes, 'webp', '#inicio .backFull .gradiente');
+
+const region = (Astro.currentLocale || "es-MX") as "es-MX";
+const sliders = await cmsCollections.get('sliders', data?.settings?.categoria, region);
+const autoplay = (data?.settings?.retraso && data?.settings?.retraso > 0) ? {delay:data.settings.retraso} : false;
+
+//console.log(html);
+//console.log(sliders);
+---
+
+<SectionNoMargin id="inicio">
+	<SliderServer {sliders} options={{size:'50vw', sizeHover:'30vw', loading: "eager", fetchpriority: "high", slider:{} }}/>
+</SectionNoMargin>
+
+
+
+<script>
+	import gsap from "gsap";
+	import ScrollTrigger from "gsap/ScrollTrigger";
+	import ScrollSmoother from "gsap/ScrollSmoother";
+
+	function idaParallax(){
+		const imgObj = document.querySelector("section#inicio .hoverBack picture img");
+		if(imgObj){
+			// Registrar plugins de GSAP
+			gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
+
+			//let smoother = ScrollSmoother.create({
+			//	smooth: 2,   // seconds it takes to "catch up" to native scroll position
+			//	effects: true // look for data-speed and data-lag attributes on elements and animate accordingly
+			//});
+			//smoother.effects(imgObj, {speed: 0.5, lag: 0.1});
+
+			gsap.to(imgObj, {
+				yPercent: 100, // Ajusta según la intensidad del parallax
+				ease: "none",
+				scrollTrigger: {
+					start: "top bottom",
+					end: "bottom top",
+					scrub: true, // Suaviza el efecto al hacer scroll
+				},
+			});
+		};
+	}
+
+	const delayTime = 600;
+	if (document.readyState === 'complete') {
+		// Si ya está cargada, ejecutar después de un breve retraso
+		setTimeout(idaParallax, delayTime);
+	} else {
+		// Si no está cargada, escuchar el evento de carga
+		const loadHandler = () => {
+			// Limpiar el event listener inmediatamente después de ejecutar
+			window.removeEventListener('load', loadHandler);
+			
+			// Ejecutar después del retraso deseado
+			setTimeout(idaParallax, delayTime);
+		};
+		
+		// Agregar el event listener
+		window.addEventListener('load', loadHandler);
+	}
+</script>

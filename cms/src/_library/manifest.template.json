@@ -1,0 +1,73 @@
+{
+  "$schema": "./manifest.schema.json",
+  "id": "feature-name",
+  "version": "1.0.0",
+  "name": "Feature Display Name",
+  "description": "Detailed description of what this feature does",
+  "category": "content|e-commerce|media|communication|location|ui|navigation",
+  "tags": ["tag1", "tag2", "tag3"],
+  "author": "Your Name",
+  "license": "MIT",
+
+  "dependencies": {
+    "cms": {
+      "collections": ["Media", "Responsive"],
+      "globals": []
+    },
+    "site": {
+      "components": ["TagPicture"],
+      "layouts": ["Section"]
+    }
+  },
+
+  "provides": {
+    "cms": {
+      "collections": ["FeatureCollection"],
+      "globalSections": ["feature-section"],
+      "endpoints": ["/api/feature-endpoint"]
+    },
+    "site": {
+      "components": ["FeatureSection"],
+      "styles": ["FeatureSection.css"]
+    }
+  },
+
+  "configuration": {
+    "enableFeatureX": {
+      "type": "boolean",
+      "default": false,
+      "description": "Enable feature X functionality"
+    },
+    "maxItems": {
+      "type": "number",
+      "default": 10,
+      "description": "Maximum number of items to display"
+    },
+    "displayMode": {
+      "type": "string",
+      "default": "grid",
+      "options": ["grid", "list", "carousel"],
+      "description": "How to display the items"
+    }
+  },
+
+  "files": {
+    "cms": [
+      "collection.ts",
+      "global-section.ts"
+    ],
+    "site": [
+      "FeatureSection.astro",
+      "FeatureSection.css"
+    ]
+  },
+
+  "installation": {
+    "steps": [
+      "1. Copy files to your project",
+      "2. Update payload.config.ts",
+      "3. Add section to PageHome global",
+      "4. Configure in project.config.json"
+    ]
+  }
+}

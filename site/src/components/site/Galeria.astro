@@ -1,0 +1,26 @@
+---
+import { renderLexicalToHTML } from '../../utils/renderLexicalToHTML';
+import Gallery from '../fx/Gallery.svelte';
+import './Galeria.css';
+
+
+const { data } = Astro.props;
+const html = renderLexicalToHTML(data?.text);
+//console.log(data);
+//console.log(data.galleryImage);
+---
+
+<section id="galeria" class="section anchoFull">
+	<div class="backFull solido"></div>
+
+	<div class="sectionSpace"></div>
+	<div class="boxWrapLimit infoWrap">
+		<div class="box idaCol2">
+			<h2 class="idaAniFade fadeInOnScroll" data-duracion="1">{data?.h2}</h2>
+			<div class="info" set:html={html}></div>
+			<div class="sectionSpace"></div>
+			<Gallery imageData={data?.galleryImage} client:visible />
+		</div>
+	</div>
+	<div class="sectionSpace"></div>
+</section>

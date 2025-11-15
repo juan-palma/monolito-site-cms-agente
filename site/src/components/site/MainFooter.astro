@@ -1,0 +1,159 @@
+---
+import { renderLexicalToHTML } from '../../utils/renderLexicalToHTML';
+import './MainFooter.css';
+import './Politicas.css';
+import TagImg from "../../_core/ui/TagImg.astro";
+import TagPicture from "../../_core/ui/TagPicture.astro";
+import  { generateResponsiveBackground }  from "../../lib/imageCssFilter";
+import ElementListBanners from '../ui/ElementListBanners.astro';
+import BtnWhatsApp from "../../components/ui/BtnWhatsApp.astro";
+
+const { dataGlobal, dataFooter, dataBanners} = Astro.props;
+const htmlLegales = renderLexicalToHTML(dataFooter?.body?.policies?.derechos);
+
+const uneteInfo = dataBanners?.docs?.find(b => b.id === '68883f394756780eef8b6d93');
+const html = renderLexicalToHTML(uneteInfo?.info);
+const htmlPoliticas = renderLexicalToHTML(dataFooter?.body?.policies?.text);
+
+const numeroWhats = dataFooter?.contacts.find( n => n.texto = 'whatsapp-float');
+const fondo_footer = generateResponsiveBackground(dataFooter?.images?.fondo_footer?.sizes, 'webp', '#footer .backFull .destello.activo');
+
+console.log(dataFooter);
+//console.log(dataGlobal.funciones.botonFlotante);
+---
+
+<section id="footer" class="section anchoFull text-white z-0">
+	<div class="backFull boxFondo">
+		<div class="destello fixed top-0"></div>
+		<style set:html={fondo_footer} />
+	</div>
+
+	<div class="sectionSpace"></div>
+	<div class="boxWrapLimit infoWrap">
+		<div class="infoBoxMain w-[80%] flex flex-col gap-8">
+			{dataFooter?.h2 && dataFooter?.h2 !== "" && <h2 class="" data-duracion="1">{dataFooter?.h2}</h2>}
+			
+			<div id="fila" class="fila w-full flex flex-col sm:flex-row gap-16">
+				<div class="col1 w-full sm:min-w-1/2 sm:flex">
+					<div class="box w-full">
+						<figure class="logo w-1/3 min-w-[120px]">
+							<TagPicture imageData={dataFooter?.images?.logo_footer} options={{size:'100vw', fetchpriority:'low'}}/>
+						</figure>
+					</div>
+				</div>
+				<div class="col1 min-w-1/2">
+					<div class="box">
+						<div class="redes flex gap-6">
+							{
+								dataFooter?.contacts.map(v => 
+									<div class="red">
+										<div class="icon w-12">
+											<a href={v.callToAction} target="_blank">
+												<TagImg imageData={v.icono} options={{size:'100vw', fetchpriority:'low'}}/>
+											</a>
+										</div>
+									</div>
+								)
+							}
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div id="locales" class="flex flex-col gap-8">
+				{
+					dataFooter?.branche.map(v => {
+						const html = renderLexicalToHTML(v?.address);
+						return (
+							<article class="fila w-full flex flex-col gap-2">
+								<h3 class="">{v?.name}</h3>
+								<div class="fila w-full flex flex-col md:flex-row gap-4 md:gap-16 ">
+									<div class="col1 md:min-w-1/2">
+										<div class="info" set:html={html}></div>
+									</div>
+									<div class="col1 md:min-w-1/2">
+										<h4>{dataFooter?.title_tels}</h4>
+										<ul>
+											{v.telefonos && v.telefonos.map(t => 
+												<li>{t.tel}</li>
+											)}
+										</ul>
+									</div>
+								</div>
+							</article>
+						);
+					})
+				}
+			</div>
+
+			<div id="bannersContainer" class="bannersCotainers">
+				{
+					dataBanners?.docs.map(b => <ElementListBanners data={b} />)
+				}
+			</div>
+
+		</div>
+	</div>
+	<div class="sectionSpace"></div>
+</section>
+<!--<div id="footerLegales" class="anchoFull section">
+	<div class="boxWrapLimit">
+		<div class="info" set:html={htmlLegales}></div>
+	</div>
+</div>-->
+
+{dataGlobal.funciones.botonFlotante && <BtnWhatsApp icono={dataGlobal.funciones.botonFlotante?.icono} call={dataGlobal.funciones.botonFlotante?.callToAction} /> }
+
+
+<div id="dataUneteBtn" class="desaparece" data-title={uneteInfo?.title} data-content={html} data-call={uneteInfo?.callToAction}></div>
+<div id="dataPoliticas" class="desaparece" data-title={dataFooter?.body?.policies?.h2} data-content={htmlPoliticas}></div>
+<script>
+	import { openPopup } from "../../stores/popup";
+	
+	const navBtnUnete = document.getElementById('btnUneteBanner');
+	const navBtnUneteMobile = document.getElementById('btnUneteBannerMobile');
+	const dataUneteBtn = document.getElementById('dataUneteBtn');
+	navBtnUnete?.addEventListener("click", (e) => {
+		e.preventDefault();
+		openPopup({
+			title: dataUneteBtn?.dataset.title,
+			content: dataUneteBtn?.dataset.content,
+			call: dataUneteBtn?.dataset.call,
+		});
+	});
+	navBtnUneteMobile?.addEventListener("click", (e) => {
+		e.preventDefault();
+		openPopup({
+			title: dataUneteBtn?.dataset.title,
+			content: dataUneteBtn?.dataset.content,
+			call: dataUneteBtn?.dataset.call,
+		});
+	});
+
+	const navBtnPoliticas = document.getElementById('btnPoliticas');
+	const navBtnPoliticasMobile = document.getElementById('btnPoliticasMobile');
+	const dataPoliticas = document.getElementById('dataPoliticas');
+	navBtnPoliticas?.addEventListener("click", (e) => {
+		e.preventDefault();
+		openPopup({
+			className: 'cssPoliticas',
+			title: dataPoliticas?.dataset.title,
+			content: dataPoliticas?.dataset.content,
+		});
+	});
+	navBtnPoliticasMobile?.addEventListener("click", (e) => {
+		e.preventDefault();
+		openPopup({
+			className: 'cssPoliticas',
+			title: dataPoliticas?.dataset.title,
+			content: dataPoliticas?.dataset.content,
+		});
+	});
+
+	
+	window.addEventListener("load", () => {
+		const destello = document.querySelector("#footer .destello");
+		destello?.classList.add('activo');
+	});
+
+</script>

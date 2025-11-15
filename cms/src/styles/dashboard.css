@@ -1,0 +1,136 @@
+/*Estilos para el Dashboard general*/
+.tabs-field__tab-button:after {
+    background-color: var(--color-idalibre-corp-orange);
+}
+
+/*Eestilos header*/
+.group-field__header {
+    margin-bottom: calc(var(--base) / 1);
+    border-left: 2px solid var(--color-idalibre-corp-orange);
+    padding-left: 11px;
+}
+
+/*Estilos para el Editor Lexical*/
+.rich-text-lexical__wrap {
+    background-color: #ffffff09;
+    border-radius: 8px;
+    padding: 24px 0px;
+}
+	.rich-text-lexical--show-gutter>.rich-text-lexical__wrap>.editor-container>.editor-scroller>.editor>.ContentEditable__root:before{
+		border-left: 1px solid var(--color-idalibre-corp-green);
+	}
+	/*Boton agragar linea exitor lexical*/
+	.rich-text-lexical__wrap .insert-paragraph-at-end {
+		padding: 0px 38px;
+	}
+		.rich-text-lexical__wrap .insert-paragraph-at-end .insert-paragraph-at-end-inside {
+			background-color: var(--color-idalibre-background-dark1) !important;
+			opacity: .5;
+			margin-top: 14px;
+		}
+			.rich-text-lexical__wrap .insert-paragraph-at-end .insert-paragraph-at-end-inside span {
+				color: white;
+				opacity: 1;
+				display: block;
+			}
+		.rich-text-lexical__wrap .insert-paragraph-at-end .insert-paragraph-at-end-inside:hover {
+			opacity: 1;
+		}
+
+/*Estilos de tarjeta*/
+.ida-card-group {
+    background-color: #00000033;
+    padding: 38px;
+    border-radius: 12px;
+    box-shadow: 4px 4px 12px 0px #00000066;
+    margin: 38px 0px;
+	border: 1px solid #ffffff28;
+}
+	.ida-card-group h3.group-field__title {
+		text-transform: uppercase;
+		margin-bottom: 14px;
+	}
+
+
+/*Estilos para arrays*/
+.ida-array-cols > .array-field__draggable-rows {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+	.ida-array-cols > .array-field__draggable-rows > div {
+		flex: 1 1 49%;
+	}
+.ida-array-cols-3 > .array-field__draggable-rows {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+	.ida-array-cols-3 > .array-field__draggable-rows > div {
+		flex: 1 1 32%;
+	}
+.ida-array-cols-4 > .array-field__draggable-rows {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+	.ida-array-cols-4 > .array-field__draggable-rows > div {
+		flex: 1 1 24%;
+	}
+
+
+.ida-constant .render-fields {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    /* grid-gap: 28px; */
+    align-items: flex-end;
+}
+.ida-constant .render-fields > div{
+	margin: 0;
+	padding: 0 12px;
+}
+
+/*Estilos para filas en grupos*/
+.ida-constant-cols-2 .render-fields > div {
+    max-width: 49%;
+}
+.ida-constant-cols-3 .render-fields > div {
+    max-width: 32%;
+}
+.ida-constant-cols-4 .render-fields > div {
+    max-width: 24%;
+}
+.ida-constant-cols-6 .render-fields > div {
+    max-width: 15%;
+}
+.ida-constant-cols-8 .render-fields > div {
+    max-width: 12%;
+}
+
+
+
+/*Estilos para columnas*/
+.ida-row-align-center > .render-fields{
+	align-items: center;
+}
+.ida-row-align-end > .render-fields{
+	align-items: flex-end;
+}
+
+
+
+
+
+/*Estilos para el demo*/
+#nav-global-PageHome {
+	padding-left: 6px;
+	background-color: var(--color-idalibre-corp-orange);
+	border-radius: 2px;
+}
+	.ida-demo > .collapsible{
+		border: 1px solid var(--color-idalibre-corp-orange);
+	}
+		.ida-demo > .collapsible > .collapsible__toggle-wrap{
+			background-color: var(--color-idalibre-corp-orange);
+		}
+.card-PageHome{
+	background-color: var(--color-idalibre-corp-orange);
+}

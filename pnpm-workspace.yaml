@@ -1,0 +1,12 @@
+packages:
+  - cms
+  - site
+  - config
+
+minimumReleaseAge: 1440
+
+onlyBuiltDependencies:
+  - '@tailwindcss/oxide'
+  - esbuild
+  - sharp
+  - unrs-resolver

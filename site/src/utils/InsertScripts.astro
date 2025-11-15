@@ -1,0 +1,17 @@
+---
+export interface Props {
+  scripts?: string[];
+  carga?: string;
+}
+
+const { scripts = [], carga } = Astro.props;
+---
+
+{scripts.map(script => (
+  <script 
+    async 
+    src={script} 
+    defer
+    type={carga && carga === 'partytown' ? "text/partytown" : "module"}
+  ></script>
+))}

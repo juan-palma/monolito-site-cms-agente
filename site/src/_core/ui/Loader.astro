@@ -1,0 +1,43 @@
+---
+// Loader.astro
+const { showInitially = true } = Astro.props;
+import { Image } from 'astro:assets';
+import ajaxLoader from '../../assets/img/ajax.webp';
+---
+
+<div id="loadingBox" class={`loader ${showInitially ? "is-active" : ""}`}>
+	<Image src={ajaxLoader} alt="Cargando contenido..." loading="eager" width="40" height="40" />
+</div>
+
+<style>
+	.loader {
+		position: fixed;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 100%;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		background: rgba(255, 255, 255, 0.9);
+		z-index: 99999;
+		transition: opacity 0.3s ease-out;
+		pointer-events:all;
+	}
+
+	.loader:not(.is-active) {
+		opacity: 0;
+	}
+</style>
+
+<script is:inline>
+	window.addEventListener("load", () => {
+		const loader = document.getElementById("loadingBox");
+		if (loader) {
+			loader.classList.remove("is-active");
+			setTimeout(() => {
+				loader.classList.add("desaparece");
+			}, 50); // Pequeño delay para suavizar la transición
+		}
+	});
+</script>

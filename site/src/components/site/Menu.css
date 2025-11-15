@@ -1,0 +1,13 @@
+#menu p{
+	margin: 0;
+}
+#menu picture{
+	width: 100%;
+	aspect-ratio: 12/9;
+}
+#menu img{
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: center;
+}

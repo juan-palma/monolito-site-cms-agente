@@ -1,0 +1,31 @@
+---
+import Inicio from "../components/site/Inicio.astro";
+import Historia from "../components/site/Historia.astro";
+import Demo from "../components/site/Demo.astro";
+import Extras from "../components/site/Extras.astro";
+import MenuSection from "../_library/product-menu/components/MenuSection.astro";
+import Destacados from "../components/site/Destacados.astro";
+import Diferentes from "../components/site/Diferentes.astro";
+import Ofertas from "../components/site/Ofertas.astro";
+
+import Servicios from "../components/site/Servicios.astro";
+import Como from "../components/site/Como.astro";
+import Galeria from "../components/site/Galeria.astro";
+
+const { data, dataContacts } = Astro.props;
+
+//console.log(data);
+---
+
+<main class="hero">
+	<Inicio data={data.intro} />
+	<Historia data={data.entrada} />
+	<Demo data={data.demo} />
+	<Extras data={data.extra} />
+	<MenuSection data={data.menu} />
+	<Destacados data={data.destacados} />
+	<Diferentes data={data.diferentes} />
+	<Ofertas data={data.ofertas} />
+	<MenuSection data={data.antojo} />
+	<!--<Galeria data={data.gallery} />-->
+</main>

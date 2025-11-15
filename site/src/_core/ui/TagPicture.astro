@@ -1,0 +1,28 @@
+---
+import TagImg from "./TagImg.astro";
+import  { processImageData }  from "../../lib/imageSourceFilter";
+
+const { imageData, options } = Astro.props;
+
+const optionsUsed = {
+	overflow: false,
+	...options
+};
+
+const { sources, fallbackImage } = processImageData(imageData, optionsUsed);
+//console.log(sources);
+---
+
+<picture aria-label={imageData?.alt}>
+{sources && sources.map(s => 
+	<source 
+		type={s.type} 
+		srcset={s.srcset}
+		sizes={s.sizes}
+		{...(s.media ? { media: s.media } : {})}
+	/>
+)}
+
+	<TagImg imageData={fallbackImage}, options={optionsUsed} />
+</picture>
+

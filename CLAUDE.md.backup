@@ -1,0 +1,3931 @@
+# CLAUDE.md
+
+## 📋 Documento de Configuración de Proyecto y Estándares de Desarrollo
+
+Este documento establece las reglas, estándares y metodologías que deben seguirse en todos los proyectos para mantener consistencia, calidad y mi estilo personal de desarrollo.
+
+**Versión:** 1.0.0  
+**Última actualización:** Noviembre 2024
+
+---
+
+## 🎯 Principios Fundamentales
+
+Todo desarrollo en este proyecto debe cumplir **SIEMPRE** con estos tres pilares:
+
+1. **Flexibilidad y Reutilización**: Código modular, desacoplado y fácilmente adaptable
+2. **Eficiencia y Rendimiento**: Optimizado, estable y rápido
+3. **Seguridad y Mejores Prácticas**: Validación robusta, sanitización y estándares modernos
+
+---
+
+## 🧬 Filosofía de Componentes Hiper-Genéricos y Escalables
+
+### Principio Central: Componentes que Crecen con el Negocio
+
+Los componentes de este proyecto **NO se diseñan para casos específicos** (restaurante, bar, cafetería), sino como **sistemas genéricos configurables** que:
+
+1. ✅ **Responden rápido a cualquier proyecto** del mismo rubro
+2. ✅ **Permiten al cliente crecer sin límites** activando funcionalidades desde el panel admin
+3. ✅ **Evitan dependencia del desarrollador** - el usuario controla su evolución
+4. ✅ **Usan conceptos genéricos** - grupos/valores en lugar de campos específicos
+5. ✅ **Se adaptan a diferentes negocios** con la misma estructura base
+
+### Ejemplos de Diseño Genérico vs Específico
+
+#### ❌ **Enfoque Específico (EVITAR):**
+
+```typescript
+// Múltiples componentes para cada tipo de negocio
+- RestaurantMenu.ts
+- BarMenu.ts
+- CafeMenu.ts
+- BakeryMenu.ts
+
+// Campos hardcodeados específicos
+fields: [
+  { name: 'isHot', type: 'checkbox' },
+  { name: 'isCold', type: 'checkbox' },
+  { name: 'isSpicy', type: 'checkbox' },
+  { name: 'isVegan', type: 'checkbox' },
+  { name: 'isGlutenFree', type: 'checkbox' },
+  // ... N campos más según necesidades
+]
+```
+
+**Problemas:**
+- Requiere crear nuevo componente por cada tipo de negocio
+- Campos limitados a lo que se pensó inicialmente
+- Cliente no puede agregar nuevas características
+- Desarrollador necesario para cada cambio
+
+#### ✅ **Enfoque Genérico (CORRECTO):**
+
+```typescript
+// Un solo componente genérico para todos
+- ProductMenu.ts  // Sirve para restaurante, bar, cafetería, pastelería, etc.
+
+// Sistema genérico de grupos/valores
+fields: [
+  {
+    name: 'attributeGroups',
+    type: 'array',
+    fields: [
+      {
+        name: 'group',  // "temperatura", "restricciones", "categoría", etc.
+        type: 'relationship',
+        relationTo: 'attribute-groups'
+      },
+      {
+        name: 'values',  // ["caliente", "frío"], ["vegano", "sin gluten"], etc.
+        type: 'array'
+      }
+    ]
+  }
+]
+```
+
+**Ventajas:**
+- Un componente sirve para múltiples tipos de negocio
+- Usuario define sus propios grupos desde el admin
+- Infinitamente extensible sin cambiar código
+- Cliente controla su crecimiento
+- Mismo código se reutiliza entre proyectos
+
+---
+
+### Sistema de Grupos/Valores Genéricos
+
+El concepto clave es: **todo atributo es un par grupo:valor**
+
+#### Ejemplo Real: Sistema de Menú
+
+En lugar de campos específicos, usamos grupos genéricos:
+
+```typescript
+// ❌ ANTES: Campos específicos por característica
+{
+  isHot: boolean,
+  isCold: boolean,
+  isTibio: boolean,
+  isSpicy: boolean,
+  isVegan: boolean,
+  isGlutenFree: boolean,
+  isDairyFree: boolean,
+  mealType: 'breakfast' | 'lunch' | 'dinner',
+  proteinType: 'chicken' | 'beef' | 'pork' | 'fish',
+  category: 'appetizer' | 'main' | 'dessert' | 'drink'
+}
+
+// ✅ DESPUÉS: Sistema genérico de grupos
+attributeGroups: [
+  {
+    group: "temperatura",
+    values: ["caliente", "frío", "tibio"]
+  },
+  {
+    group: "ingredientes",
+    values: ["picante", "lactosa", "nuez", "gluten"]
+  },
+  {
+    group: "tipo-comida",
+    values: ["desayuno", "comida", "cena", "postre"]
+  },
+  {
+    group: "proteina-base",
+    values: ["pollo", "res", "cerdo", "pescado", "vegetariano"]
+  },
+  {
+    group: "restricciones-dieteticas",
+    values: ["vegano", "sin-gluten", "sin-lactosa", "keto"]
+  }
+]
+```
+
+#### Aplicado a Diferentes Negocios:
+
+**Restaurante:**
+- Grupos: temperatura, tipo-comida, proteína, restricciones
+
+**Dulcería:**
+- Grupos: textura (duro, suave, cremoso), contenido-azúcar (con, sin, light), tipo-dulce (chocolate, caramelo, gomita)
+
+**Pastelería:**
+- Grupos: tamaño, ocasión (cumpleaños, boda, casual), sabor, relleno, cobertura
+
+**Bar/Cafetería:**
+- Grupos: tipo-bebida (caliente, frío, frappé), tamaño, leche (entera, deslactosada, almendra), intensidad
+
+**Mismo sistema, diferentes grupos, misma estructura de código.**
+
+---
+
+### Escalabilidad: Del Básico al Avanzado
+
+Componentes diseñados para crecer con el negocio del cliente:
+
+#### Nivel 1: Inicio Básico (Fonda/Taquería)
+```typescript
+config: {
+  features: {
+    enableMedia: false,           // Solo texto
+    enableRichDescription: false,  // Descripción corta
+    enableVariants: false,         // Sin variantes
+    enableStoryMode: false         // Sin historia
+  },
+  display: {
+    mode: 'simple',               // Solo nombre + precio
+    requireImage: false
+  }
+}
+```
+
+**Resultado:** Lista simple de productos con nombre y precio.
+
+#### Nivel 2: Crecimiento Medio (Restaurante Estándar)
+```typescript
+config: {
+  features: {
+    enableMedia: true,            // Con imágenes
+    enableRichDescription: true,   // Descripciones completas
+    enableVariants: false,         // Aún sin variantes
+    enableAttributeGroups: true    // Sistema de filtros
+  },
+  display: {
+    mode: 'card',                 // Tarjetas con imagen
+    requireImage: true
+  }
+}
+```
+
+**Resultado:** Menú visual con fotos, descripciones y filtros por categorías.
+
+#### Nivel 3: Avanzado (Restaurante Premium)
+```typescript
+config: {
+  features: {
+    enableMedia: true,
+    enableRichDescription: true,
+    enableVariants: true,          // Tamaños, paquetes
+    enableAttributeGroups: true,
+    enableStoryMode: true,         // Historia del platillo
+    enableDetailedView: true       // Landing page por producto
+  },
+  display: {
+    mode: 'detailed',             // Vista completa
+    enablePopupDetail: true        // Modal con info adicional
+  }
+}
+```
+
+**Resultado:** Sistema completo con historia de productos, variantes, páginas dedicadas.
+
+**Todo esto sin cambiar una línea de código del componente, solo configuración.**
+
+---
+
+### Principios de Diseño Genérico
+
+Al crear cualquier componente, seguir estos principios:
+
+#### 1. **Buscar la Generalidad**
+
+❌ **Específico:**
+```typescript
+// Componente: RestaurantMenu
+name: 'restaurant-menu'
+labels: { singular: 'Platillo', plural: 'Platillos' }
+```
+
+✅ **Genérico:**
+```typescript
+// Componente: ProductMenu
+name: 'product-menu'
+labels: {
+  singular: config.labels.singular,  // Configurable: "Platillo", "Bebida", "Artículo"
+  plural: config.labels.plural
+}
+```
+
+#### 2. **Campos Configurables, No Fijos**
+
+❌ **Fijo:**
+```typescript
+fields: [
+  { name: 'temperature', type: 'select', options: ['hot', 'cold'] }
+]
+```
+
+✅ **Configurable:**
+```typescript
+fields: [
+  {
+    name: 'attributeGroups',
+    // Usuario define grupos y valores desde admin
+  }
+]
+```
+
+#### 3. **Features Activables**
+
+```typescript
+interface ComponentConfig {
+  features: {
+    showVariants: boolean,      // OFF por defecto, cliente lo activa cuando lo necesite
+    showDiscounts: boolean,
+    enableStoryMode: boolean,
+    enableDetailedView: boolean
+  }
+}
+
+// En el código:
+...(config.features.showVariants ? [variantFields] : [])
+```
+
+#### 4. **Modos de Visualización Múltiples**
+
+```typescript
+displayMode: 'simple' | 'card' | 'grid' | 'detailed'
+
+// Cliente elige según su necesidad actual
+// Puede cambiar en cualquier momento sin migración
+```
+
+---
+
+### Implementación en Factory Functions
+
+Todos los componentes se crean mediante factory functions:
+
+```typescript
+// Factory genérica | Generic factory
+export function createProductCollection(config: ProductCollectionConfig): CollectionConfig {
+  return {
+    slug: 'product-menu',
+
+    // Labels configurables | Configurable labels
+    labels: {
+      singular: config.labels.singular,
+      plural: config.labels.plural
+    },
+
+    fields: [
+      // Campos base (siempre) | Base fields (always)
+      { name: 'name', type: 'text', required: true },
+      { name: 'price', type: 'number' },
+
+      // Campos condicionales (según config) | Conditional fields (per config)
+      ...(config.features.enableMedia ? [imageField] : []),
+      ...(config.features.showVariants ? [variantsField] : []),
+      ...(config.features.enableStoryMode ? [storyField] : []),
+      ...(config.features.enableAttributeGroups ? [attributeGroupsField] : []),
+    ]
+  }
+}
+```
+
+---
+
+### Beneficios para el Cliente
+
+1. **Inicio Rápido:** Empieza con lo básico (nombre + precio)
+2. **Crecimiento Natural:** Activa features cuando las necesite
+3. **Sin Dependencia:** No necesita desarrollador para agregar capacidades
+4. **Inversión Protegida:** El sistema crece con su negocio
+5. **Flexibilidad Total:** Define sus propias categorías y atributos
+6. **Mismo Costo:** Una inversión, múltiples capacidades
+
+---
+
+### Beneficios para el Desarrollo
+
+1. **Código Reutilizable:** Un componente para múltiples proyectos
+2. **Mantenimiento Simplificado:** Un solo código base
+3. **Respuesta Rápida:** Deploy inmediato para cualquier tipo de negocio
+4. **Escalable:** Agregar features sin romper compatibilidad
+5. **Type-Safe:** TypeScript garantiza consistencia
+6. **Documentado:** Manifests explican capacidades
+
+---
+
+### Nomenclatura de Componentes Genéricos
+
+Al nombrar componentes, usar términos genéricos:
+
+| ❌ Específico | ✅ Genérico | Aplicable a |
+|--------------|-------------|-------------|
+| `restaurant-menu` | `product-menu` | Restaurante, bar, cafetería, pastelería, dulcería |
+| `gallery-images` | `media-gallery` | Imágenes, videos, audio, PDFs, documentos |
+| `hero-intro` | `hero-section` | Intro, promoción, anuncio, destacado |
+| `contact-form` | `dynamic-form` | Contacto, registro, encuesta, cotización, solicitud |
+| `restaurant-history` | `about-section` | Historia, nosotros, misión, valores |
+| `product-slider` | `content-carousel` | Productos, testimonios, logos, equipo |
+
+---
+
+### Checklist de Diseño Genérico
+
+Antes de crear un componente, verificar:
+
+- [ ] ¿Puede servir para múltiples tipos de negocio?
+- [ ] ¿Usa sistema de grupos/valores en lugar de campos fijos?
+- [ ] ¿Tiene factory function con configuración?
+- [ ] ¿Labels son configurables?
+- [ ] ¿Features son activables/desactivables?
+- [ ] ¿Soporta diferentes modos de visualización?
+- [ ] ¿Usuario puede personalizar sin código?
+- [ ] ¿Nombre del componente es genérico?
+- [ ] ¿Documentación explica adaptación a diferentes rubros?
+
+---
+
+### Casos de Estudio
+
+#### Caso 1: Sistema de Menú
+
+**Necesidad:** Manejar menús de restaurante, bar, cafetería, dulcería.
+
+**Solución Genérica:**
+- Component: `product-menu`
+- Sistema de grupos/valores para atributos
+- Labels configurables
+- Modos: simple (taquería), card (restaurante), detailed (gourmet)
+
+**Resultado:**
+- Taquería: Lista simple texto + precio
+- Restaurante: Tarjetas con foto + info
+- Bar: Bebidas con tamaños y preparación
+- Dulcería: Productos con texturas y sabores
+
+**Un componente, cuatro negocios diferentes, zero código adicional.**
+
+#### Caso 2: Galería de Contenido
+
+**Necesidad:** Mostrar fotos (restaurante), productos (tienda), equipo (empresa), certificados (servicios).
+
+**Solución Genérica:**
+- Component: `media-gallery`
+- Acepta: imágenes, videos, PDFs
+- Modos: grid, masonry, carousel, lightbox
+- Filtros por categorías (definidas por usuario)
+
+**Resultado:**
+- Restaurante: Fotos de platillos
+- Tienda: Catálogo de productos
+- Empresa: Galería de equipo
+- Servicios: Certificaciones y documentos
+
+**Mismo componente, diferentes propósitos.**
+
+---
+
+Esta filosofía se aplica a **TODOS** los componentes del sistema. No hay excepciones.
+
+Cada componente es una inversión que crece con el cliente y se reutiliza entre proyectos.
+
+---
+
+## 🌍 Sistema de Internacionalización (i18n) en Payload CMS
+
+### Principio: Multi-Idioma Profesional, No Hardcoding
+
+**PayloadCMS soporta más de 30 idiomas** de forma nativa mediante `@payloadcms/translations`. En lugar de hardcodear labels bilingües en cada campo, usamos el sistema i18n profesional de Payload.
+
+### ❌ Enfoque Incorrecto (Hard
+
+coded Bilingüe)
+
+```typescript
+// ❌ NO HACER: Labels bilingües hardcodeados
+{
+  name: 'name',
+  label: 'Nombre | Name',  // Limitado a 2 idiomas, no escalable
+  type: 'text'
+}
+
+{
+  name: 'price',
+  label: 'Precio | Price',
+  type: 'number'
+}
+```
+
+**Problemas:**
+- Limitado a 2 idiomas máximo
+- No aprovecha capacidades de Payload
+- Difícil de mantener
+- No sigue estándares profesionales
+- Mezclado en el código
+
+### ✅ Enfoque Correcto (i18n Profesional)
+
+```typescript
+// ✅ CORRECTO: Sistema i18n con traducciones centralizadas
+{
+  name: 'name',
+  label: ({ t }) => t('features:productMenu.fields.name'),
+  type: 'text'
+}
+
+{
+  name: 'price',
+  label: ({ t }) => t('features:productMenu.fields.price'),
+  type: 'number'
+}
+```
+
+**Ventajas:**
+- Soporta infinitos idiomas
+- Traducciones centralizadas por feature
+- Type-safe con TypeScript
+- Profesional y escalable
+- Fácil mantenimiento
+
+---
+
+### Estructura de Traducciones
+
+```
+cms/src/
+├── translations/
+│   ├── index.ts                      # Exporta todas las traducciones
+│   ├── en.ts                         # Inglés (base)
+│   ├── es.ts                         # Español
+│   ├── de.ts                         # Alemán (opcional)
+│   ├── fr.ts                         # Francés (opcional)
+│   ├── types.ts                      # Tipos compartidos
+│   └── _library/
+│       ├── product-menu/
+│       │   ├── en.ts                 # Traducciones EN del feature
+│       │   └── es.ts                 # Traducciones ES del feature
+│       ├── media-gallery/
+│       │   ├── en.ts
+│       │   └── es.ts
+│       └── [otro-feature]/
+│           ├── en.ts
+│           └── es.ts
+```
+
+---
+
+### Configuración en payload.config.ts
+
+```typescript
+import { buildConfig } from 'payload'
+import { en } from '@payloadcms/translations/languages/en'
+import { es } from '@payloadcms/translations/languages/es'
+import { de } from '@payloadcms/translations/languages/de'
+
+// Traducciones custom | Custom translations
+import { customTranslationsEN } from './translations/en'
+import { customTranslationsES } from './translations/es'
+
+export default buildConfig({
+  // ... resto de configuración
+
+  // i18n para el Admin Panel | i18n for Admin Panel
+  i18n: {
+    fallbackLanguage: 'en',  // Idioma por defecto | Default language
+
+    // Idiomas soportados | Supported languages
+    supportedLanguages: {
+      en,   // Inglés (built-in de Payload)
+      es,   // Español (built-in de Payload)
+      de,   // Alemán (opcional)
+    },
+
+    // Traducciones personalizadas | Custom translations
+    translations: {
+      en: customTranslationsEN,
+      es: customTranslationsES,
+    },
+  },
+
+  // NOTA: localization es diferente (para contenido multi-idioma)
+  // NOTE: localization is different (for multi-language content)
+  localization: {
+    locales: ['en', 'es-MX', 'en-US'],
+    defaultLocale: 'es-MX',
+    fallback: true,
+  },
+})
+```
+
+---
+
+### Archivo de Traducciones Base
+
+**`cms/src/translations/en.ts`:**
+
+```typescript
+import type { NestedKeysStripped } from '@payloadcms/translations'
+import { enTranslations } from '@payloadcms/translations/languages/en'
+
+// Importar traducciones de features | Import feature translations
+import { productMenuTranslationsEN } from './_library/product-menu/en'
+
+export const customTranslationsEN = {
+  // Sobrescribir traducciones default de Payload | Override Payload defaults
+  general: {
+    ...enTranslations.general,
+    dashboard: 'Control Panel',  // Override "Dashboard"
+  },
+
+  // Traducciones globales custom | Global custom translations
+  custom: {
+    system: {
+      welcome: 'Welcome to your Admin Panel',
+      documentation: 'Documentation',
+      userGuide: 'User Guide',
+      products: 'Products',
+    },
+  },
+
+  // Traducciones por feature | Feature translations
+  features: {
+    productMenu: productMenuTranslationsEN,
+    // mediaGallery: mediaGalleryTranslationsEN,
+    // heroSection: heroSectionTranslationsEN,
+  },
+}
+
+// Tipos para TypeScript | Types for TypeScript
+export type CustomTranslationsObject = typeof customTranslationsEN
+export type CustomTranslationsKeys = NestedKeysStripped<CustomTranslationsObject>
+```
+
+**`cms/src/translations/es.ts`:**
+
+```typescript
+import { esTranslations } from '@payloadcms/translations/languages/es'
+import { productMenuTranslationsES } from './_library/product-menu/es'
+
+export const customTranslationsES = {
+  general: {
+    ...esTranslations.general,
+    dashboard: 'Panel de Control',
+  },
+
+  custom: {
+    system: {
+      welcome: 'Bienvenido a tu Panel de Administración',
+      documentation: 'Documentación',
+      userGuide: 'Guía de Usuario',
+      products: 'Productos',
+    },
+  },
+
+  features: {
+    productMenu: productMenuTranslationsES,
+  },
+}
+```
+
+---
+
+### Traducciones por Feature
+
+**`cms/src/translations/_library/product-menu/en.ts`:**
+
+```typescript
+export const productMenuTranslationsEN = {
+  // Collection labels
+  collection: {
+    singular: 'Product',
+    plural: 'Products',
+    description: 'Manage your products, menus, and offerings',
+  },
+
+  // Field labels
+  fields: {
+    name: 'Product Name',
+    shortDescription: 'Short Description',
+    detailedDescription: 'Detailed Description',
+    price: 'Price',
+    mainImage: 'Main Image',
+    isActive: 'Active Product',
+
+    // Attribute Groups
+    attributeGroups: 'Attribute Groups',
+    attributeGroupsDescription: 'Organize product characteristics using custom groups',
+    group: 'Group',
+    selectedValues: 'Selected Values',
+    value: 'Value',
+
+    // Variants
+    variants: 'Variants',
+    variantsDescription: 'Product variations such as sizes, packages, or versions',
+    variantName: 'Variant Name',
+    variantPrice: 'Variant Price',
+  },
+
+  // Tab labels
+  tabs: {
+    variants: 'Variants',
+    attributes: 'Attributes',
+  },
+
+  // Group labels
+  groups: {
+    basicInfo: 'Basic Information',
+    media: 'Media',
+    pricing: 'Pricing',
+  },
+
+  // Help text
+  help: {
+    shortDescriptionHelp: 'Brief summary (1-2 lines) for product cards',
+    attributeGroupsHelp: 'First create Attribute Groups, then assign them here',
+  },
+
+  // Validation messages
+  validation: {
+    nameRequired: 'Product name is required',
+    priceInvalid: 'Please enter a valid price',
+    imageRequired: 'Product image is required',
+  },
+}
+```
+
+**`cms/src/translations/_library/product-menu/es.ts`:**
+
+```typescript
+export const productMenuTranslationsES = {
+  collection: {
+    singular: 'Producto',
+    plural: 'Productos',
+    description: 'Gestiona tus productos, menús y ofertas',
+  },
+
+  fields: {
+    name: 'Nombre del Producto',
+    shortDescription: 'Descripción Corta',
+    detailedDescription: 'Descripción Detallada',
+    price: 'Precio',
+    mainImage: 'Imagen Principal',
+    isActive: 'Producto Activo',
+
+    attributeGroups: 'Grupos de Atributos',
+    attributeGroupsDescription: 'Organiza las características del producto usando grupos personalizados',
+    group: 'Grupo',
+    selectedValues: 'Valores Seleccionados',
+    value: 'Valor',
+
+    variants: 'Variantes',
+    variantsDescription: 'Variaciones del producto como tamaños, paquetes o versiones',
+    variantName: 'Nombre de la Variante',
+    variantPrice: 'Precio de la Variante',
+  },
+
+  tabs: {
+    variants: 'Variantes',
+    attributes: 'Atributos',
+  },
+
+  groups: {
+    basicInfo: 'Información Básica',
+    media: 'Multimedia',
+    pricing: 'Precios',
+  },
+
+  help: {
+    shortDescriptionHelp: 'Resumen breve (1-2 líneas) para tarjetas de producto',
+    attributeGroupsHelp: 'Primero crea Grupos de Atributos, luego asígnalos aquí',
+  },
+
+  validation: {
+    nameRequired: 'El nombre del producto es obligatorio',
+    priceInvalid: 'Por favor ingresa un precio válido',
+    imageRequired: 'La imagen del producto es obligatoria',
+  },
+}
+```
+
+---
+
+### Uso en Collections
+
+```typescript
+import type { CollectionConfig } from 'payload'
+
+export const Products: CollectionConfig = {
+  slug: 'products',
+
+  // Labels con función que recibe i18n | Labels using function that receives i18n
+  labels: {
+    singular: ({ t }) => t('features:productMenu.collection.singular'),
+    plural: ({ t }) => t('features:productMenu.collection.plural'),
+  },
+
+  admin: {
+    useAsTitle: 'name',
+
+    // Descripción traducida | Translated description
+    description: ({ t }) => t('features:productMenu.collection.description'),
+
+    // Group traducido | Translated group
+    group: ({ t }) => t('custom:system.products'),
+  },
+
+  fields: [
+    {
+      name: 'name',
+      type: 'text',
+      required: true,
+
+      // Label traducido | Translated label
+      label: ({ t }) => t('features:productMenu.fields.name'),
+
+      // Validación con mensaje traducido | Validation with translated message
+      validate: (value, { req, t }) => {
+        if (!value) {
+          return t('features:productMenu.validation.nameRequired')
+        }
+        return true
+      },
+    },
+
+    {
+      name: 'price',
+      type: 'number',
+      label: ({ t }) => t('features:productMenu.fields.price'),
+
+      // Admin con help text traducido | Admin with translated help text
+      admin: {
+        description: ({ t }) => t('features:productMenu.help.priceHelp'),
+      },
+
+      validate: (value, { req, t }) => {
+        if (value < 0) {
+          return t('features:productMenu.validation.priceInvalid')
+        }
+        return true
+      },
+    },
+
+    // Grupos y tabs traducidos | Translated groups and tabs
+    {
+      type: 'group',
+      name: 'details',
+      label: ({ t }) => t('features:productMenu.groups.basicInfo'),
+      fields: [
+        // ... campos del grupo
+      ],
+    },
+
+    {
+      type: 'tabs',
+      tabs: [
+        {
+          label: ({ t }) => t('features:productMenu.tabs.variants'),
+          name: 'variants',
+          description: ({ t }) => t('features:productMenu.fields.variantsDescription'),
+          fields: [
+            // ... campos del tab
+          ],
+        },
+      ],
+    },
+  ],
+}
+```
+
+---
+
+### Uso en Componentes Custom (Client)
+
+```tsx
+'use client'
+
+import React from 'react'
+import { useTranslation } from '@payloadcms/ui'
+import type { CustomTranslationsObject, CustomTranslationsKeys } from '../translations/en'
+
+export const MyComponent: React.FC = () => {
+  // Hook con tipos custom | Hook with custom types
+  const { t, i18n } = useTranslation<CustomTranslationsObject, CustomTranslationsKeys>()
+
+  return (
+    <div>
+      <h1>{t('custom:system.documentation')}</h1>
+      <p>{t('custom:system.welcome')}</p>
+
+      {/* Idioma actual | Current language */}
+      <p>Language: {i18n.language}</p>
+
+      {/* Traducción de feature | Feature translation */}
+      <h2>{t('features:productMenu.collection.plural')}</h2>
+    </div>
+  )
+}
+```
+
+---
+
+### Uso en Componentes Server
+
+```tsx
+import React from 'react'
+import { getTranslation } from '@payloadcms/translations'
+
+export default async function MyServerComponent({ i18n }) {
+  const title = getTranslation(
+    { en: 'Products', es: 'Productos' },
+    i18n
+  )
+
+  return <h1>{title}</h1>
+}
+```
+
+---
+
+### Validaciones con Mensajes Traducidos
+
+```typescript
+{
+  name: 'email',
+  type: 'email',
+  label: ({ t }) => t('fields:email'),
+  validate: (value, { req, t }) => {
+    if (!value) {
+      // Usar traducción built-in de Payload | Use Payload built-in translation
+      return t('validation:required')
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+      // Usar traducción custom | Use custom translation
+      return t('validation:invalidEmail')
+    }
+
+    return true
+  },
+}
+```
+
+---
+
+### Diferencia: i18n vs Localization
+
+**IMPORTANTE**: Son dos conceptos diferentes en Payload:
+
+#### i18n (Interfaz del Admin Panel)
+```typescript
+i18n: {
+  supportedLanguages: { en, es, de },  // Idiomas del panel admin
+  translations: { ... }                 // Traducciones de labels, botones, mensajes
+}
+```
+
+**Propósito:** Traduce la **interfaz** del panel admin (labels, botones, mensajes de error).
+
+#### Localization (Contenido Multi-Idioma)
+```typescript
+localization: {
+  locales: ['en', 'es-MX', 'en-US'],   // Idiomas del contenido
+  defaultLocale: 'es-MX',
+}
+
+// En fields:
+{
+  name: 'title',
+  type: 'text',
+  localized: true,  // Este campo se guarda en múltiples idiomas
+}
+```
+
+**Propósito:** Permite guardar **contenido** en múltiples idiomas (el texto que el usuario final ve).
+
+---
+
+### Idiomas Disponibles en Payload
+
+Payload soporta más de 30 idiomas built-in:
+
+```typescript
+import { en } from '@payloadcms/translations/languages/en'   // Inglés
+import { es } from '@payloadcms/translations/languages/es'   // Español
+import { de } from '@payloadcms/translations/languages/de'   // Alemán
+import { fr } from '@payloadcms/translations/languages/fr'   // Francés
+import { pt } from '@payloadcms/translations/languages/pt'   // Portugués
+import { it } from '@payloadcms/translations/languages/it'   // Italiano
+import { ja } from '@payloadcms/translations/languages/ja'   // Japonés
+import { zh } from '@payloadcms/translations/languages/zh'   // Chino
+import { ar } from '@payloadcms/translations/languages/ar'   // Árabe
+import { ru } from '@payloadcms/translations/languages/ru'   // Ruso
+// ... y muchos más
+```
+
+[Lista completa](https://github.com/payloadcms/payload/tree/main/packages/translations/src/languages)
+
+---
+
+### Convenciones de Nomenclatura para Traducciones
+
+#### Estructura de Keys
+
+```typescript
+// Patrón: categoria:subcategoria.propiedad
+t('features:productMenu.fields.name')
+t('custom:system.welcome')
+t('validation:required')
+```
+
+#### Organización Jerárquica
+
+```typescript
+{
+  features: {                          // Categoría: features
+    productMenu: {                     // Subcategoría: productMenu
+      collection: { ... },             // Grupo: collection
+      fields: { ... },                 // Grupo: fields
+      validation: { ... },             // Grupo: validation
+    },
+    mediaGallery: { ... },
+  },
+  custom: {                            // Categoría: custom
+    system: { ... },
+    navigation: { ... },
+  },
+}
+```
+
+---
+
+### TypeScript: Type Safety Completo
+
+```typescript
+// types.ts
+export type CustomTranslationsObject = typeof customTranslationsEN
+export type CustomTranslationsKeys = NestedKeysStripped<CustomTranslationsObject>
+
+// En componentes:
+const { t } = useTranslation<CustomTranslationsObject, CustomTranslationsKeys>()
+
+// Autocompletado completo:
+t('features:productMenu.fields.')  // ← Muestra: name, price, mainImage, etc.
+```
+
+---
+
+### Beneficios del Sistema i18n Profesional
+
+✅ **Escalable**: Soporte para infinitos idiomas
+✅ **Type-Safe**: Autocompletado y validación en TypeScript
+✅ **Centralizado**: Traducciones organizadas por feature
+✅ **Profesional**: Estándar de la industria
+✅ **Mantenible**: Fácil actualizar traducciones
+✅ **Reutilizable**: Traducciones compartidas entre features
+✅ **Extensible**: Agregar idiomas sin modificar código
+✅ **Built-in**: Aprovecha las 30+ traducciones de Payload
+
+---
+
+### Reglas para i18n
+
+1. ✅ **NUNCA hardcodear labels bilingües** (`"Nombre | Name"`)
+2. ✅ **SIEMPRE usar funciones de traducción** (`({ t }) => t('key')`)
+3. ✅ **Organizar por feature** (`_library/product-menu/en.ts`)
+4. ✅ **Usar TypeScript types** para autocompletado
+5. ✅ **Validaciones traducidas** con `t()` en validate
+6. ✅ **Separar i18n de localization** (interfaz vs contenido)
+
+---
+
+## 📝 Convenciones de Nomenclatura (Naming Conventions)
+
+### Filosofía Universal de Nombres
+
+Aplicable a JavaScript, TypeScript, Node.js, Deno, Next.js, Payload CMS, Astro, Svelte, React y tecnologías modernas.
+
+| Elemento | Convención | Ejemplo |
+|----------|------------|---------|
+| Variables y funciones | `camelCase` | `let userName = "Juan"` |
+| Clases, componentes, tipos e interfaces | `PascalCase` | `class UserManager {}` |
+| Archivos y carpetas | `kebab-case` | `user-profile.js`, `api-routes/` |
+| Constantes globales/ambientales | `SCREAMING_SNAKE_CASE` | `const MAX_RETRIES = 3` |
+| Archivos especiales estandarizados | `UPPERCASE` | `README.md`, `LICENSE`, `.ENV` |
+
+### Ejemplos Aplicados por Tecnología
+
+**JavaScript/TypeScript:**
+```javascript
+// Variable
+let projectName = "MiApp";
+
+// Función
+function calculateTotal(items) { }
+
+// Clase
+class AppManager { }
+
+// Constante
+const API_TIMEOUT = 5000;
+
+// Interfaz (TypeScript)
+interface UserData { }
+```
+
+**Archivos y Estructura:**
+```
+src/
+├── components/
+│   ├── UserProfile.svelte
+│   └── navigation-bar.js
+├── utils/
+│   └── data-validator.ts
+├── config/
+│   └── app-config.js
+└── .env
+```
+
+---
+
+## 💬 Documentación de Código Obligatoria
+
+### Reglas de Comentarios
+
+**TODA** función, clase y variable compleja debe incluir documentación inline:
+
+```javascript
+// Calcula el total de items aplicando descuentos y impuestos
+function calculateOrderTotal(items, discountCode) {
+  // Suma base de todos los items
+  const subtotal = items.reduce((sum, item) => sum + item.price, 0);
+  
+  // Aplica descuento si existe código válido
+  const discount = discountCode ? applyDiscount(subtotal, discountCode) : 0;
+  
+  return subtotal - discount;
+}
+
+// Gestiona la autenticación de usuarios y sesiones activas
+class AuthManager {
+  // Token JWT actual del usuario autenticado
+  private currentToken: string;
+  
+  // Valida credenciales contra la base de datos
+  async validateCredentials(email, password) { }
+}
+```
+
+### Estándares de Comentarios
+
+- **Variables importantes**: Descripción breve de su propósito
+- **Funciones**: Qué hace, qué recibe (si no es obvio), qué retorna
+- **Clases**: Responsabilidad general y contexto de uso
+- **Bloques de lógica compleja**: Explicación del algoritmo o estrategia
+
+---
+
+## 📚 Documentación Detallada del Proyecto
+
+### Estructura de Carpeta de Documentación
+
+En la raíz del proyecto debe existir una carpeta `_docs/` (con prefijo `_` para excluirla fácilmente):
+
+```
+_docs/
+├── architecture/
+│   ├── system-overview.md
+│   ├── data-flow.md
+│   └── diagrams/
+├── api/
+│   ├── endpoints.md
+│   └── authentication.md
+├── code-guides/
+│   ├── core-functions.md
+│   ├── utilities.md
+│   └── components.md
+├── decisions/
+│   ├── adr-001-template.md
+│   └── adr-002-example.md
+├── changelog/
+│   └── CHANGELOG.md
+└── onboarding/
+    └── quick-start.md
+```
+
+### Contenido de Documentación Detallada
+
+Cada cambio significativo debe documentarse incluyendo:
+
+1. **Propósito**: ¿Qué problema resuelve?
+2. **Estrategia**: ¿Cómo lo resuelve?
+3. **Componentes clave**: Funciones, clases o módulos principales
+4. **Flujo de datos**: Cómo se mueven los datos por el sistema
+5. **Decisiones técnicas**: Por qué se eligió esta implementación
+6. **Consideraciones de seguridad**: Validaciones, sanitizaciones, autenticaciones aplicadas
+
+**Formato sugerido para archivos de documentación:**
+
+```markdown
+# [Nombre del Módulo/Feature]
+
+## Propósito
+Descripción clara del objetivo.
+
+## Arquitectura
+Explicación de la estructura y componentes.
+
+## Funciones Principales
+
+### `functionName(params)`
+- **Descripción**: Qué hace
+- **Parámetros**: Qué recibe
+- **Retorna**: Qué devuelve
+- **Validaciones**: Qué controles tiene
+- **Ejemplo de uso**: Código de ejemplo
+
+## Flujo de Datos
+Diagrama o descripción del flujo.
+
+## Consideraciones de Seguridad
+Qué medidas se implementaron.
+
+## Tests
+Qué tests cubren este módulo y cómo ejecutarlos.
+```
+
+### Exclusión de Respaldos
+
+Agregar a `.gitignore` si no se desea versionar:
+```gitignore
+# Documentación local (opcional)
+_docs/local/
+```
+
+---
+
+## ⚠️ Proceso de Control y Autorización
+
+### **REGLA CRÍTICA: Nunca Escribir Código sin Aprobación**
+
+Antes de generar o modificar código, **SIEMPRE** se debe:
+
+1. **Presentar el plan**: Descripción de los cambios propuestos
+2. **Detallar la estrategia**: Cómo se implementará
+3. **Listar archivos afectados**: Qué se modificará o creará
+4. **Incluir plan de testing**: Qué tests se agregarán o modificarán
+5. **Esperar autorización explícita**: No proceder sin confirmación
+
+### Formato de Propuesta
+
+```markdown
+## 📋 Propuesta de Cambios
+
+### Objetivo
+[Qué se quiere lograr]
+
+### Archivos a Modificar/Crear
+- `src/utils/validator.ts` - Agregar validación de email
+- `src/components/LoginForm.svelte` - Integrar nueva validación
+- `tests/utils/validator.test.ts` - Tests unitarios para validación
+- `_docs/code-guides/validation.md` - Documentar nueva función
+
+### Estrategia de Implementación
+1. Crear función `validateEmail()` usando regex RFC 5322
+2. Implementar sanitización con DOMPurify
+3. Agregar tests unitarios con Vitest (3 casos: válido, inválido, edge cases)
+4. Integrar en formulario de login con manejo de errores
+5. Documentar en `_docs/code-guides/validation.md`
+
+### Plan de Testing
+- Test unitario: `validateEmail()` con 5+ casos
+- Test de integración: Formulario completo de login
+- Coverage esperado: >90% en nuevo código
+
+### Consideraciones de Seguridad
+- Sanitización de input
+- Validación server-side adicional
+- Rate limiting en endpoint de login
+
+### Impacto
+- Sin breaking changes
+- Mejora seguridad del sistema de autenticación
+- Tiempo estimado: 2-3 horas
+
+**¿Autorizado para proceder?**
+```
+
+### Análisis por Lotes
+
+Para eficiencia, agrupar cambios relacionados en una sola propuesta cuando sea lógico:
+
+✅ **Correcto**: "Implementar sistema completo de autenticación (login, registro, recuperación de contraseña) con tests"
+
+❌ **Incorrecto**: "¿Creo la función de login?" → Aprobado → "¿Ahora creo el registro?" → Aprobado → ...
+
+---
+
+## 🏗️ Arquitectura y Estructura de Proyecto
+
+### Principios de Organización
+
+Todo proyecto debe estructurarse pensando en:
+
+- **Modularidad**: Cada módulo debe poder funcionar independientemente
+- **Desacoplamiento**: Mínimas dependencias entre módulos
+- **Escalabilidad**: Fácil agregar nuevas features sin reescribir
+- **Reemplazabilidad**: Componentes intercambiables sin afectar el sistema
+- **Testabilidad**: Código fácil de probar en aislamiento
+
+### Estructura Base Recomendada
+
+```
+project-root/
+├── src/
+│   ├── core/              # Lógica de negocio central
+│   ├── components/        # Componentes reutilizables
+│   ├── services/          # Servicios externos (APIs, DB)
+│   ├── utils/             # Utilidades y helpers
+│   ├── types/             # Definiciones TypeScript
+│   ├── config/            # Configuraciones
+│   └── constants/         # Constantes globales
+├── tests/                 # Tests organizados como src/
+│   ├── unit/
+│   ├── integration/
+│   └── e2e/
+├── _docs/                 # Documentación detallada
+├── public/                # Archivos estáticos
+├── scripts/               # Scripts de automatización
+├── .github/               # GitHub Actions (CI/CD)
+│   └── workflows/
+├── CLAUDE.md              # Este archivo
+├── .env.example           # Plantilla de variables de entorno
+└── package.json
+```
+
+### Separación de Responsabilidades
+
+Cada carpeta tiene un propósito único:
+
+- **`core/`**: Lógica que NO depende de frameworks o UI
+- **`components/`**: Solo presentación, mínima lógica de negocio
+- **`services/`**: Comunicación externa (API, base de datos, cache)
+- **`utils/`**: Funciones puras y reutilizables
+- **`types/`**: Definiciones de TypeScript compartidas
+
+---
+
+## 🔒 Seguridad y Mejores Prácticas
+
+### Mandatorios en TODO Proyecto
+
+#### 1. TypeScript
+- **Uso obligatorio** en proyectos nuevos
+- Strict mode activado: `"strict": true`
+- No usar `any`, preferir `unknown` o tipos específicos
+
+```typescript
+// ❌ MAL
+function processData(data: any) { }
+
+// ✅ BIEN
+function processData(data: unknown): ProcessedData {
+  const validated = dataSchema.parse(data);
+  return validated;
+}
+```
+
+#### 2. Validación con Zod
+```typescript
+import { z } from 'zod';
+
+// Schema de validación para datos de usuario
+const userSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(8).regex(/^(?=.*[A-Z])(?=.*[0-9])/),
+  age: z.number().min(18).optional()
+});
+
+// Validar datos de entrada
+function createUser(data: unknown) {
+  const validated = userSchema.parse(data); // Lanza error si inválido
+  // ... proceder con datos validados
+}
+```
+
+#### 3. Sanitización de Inputs
+```javascript
+import DOMPurify from 'dompurify';
+
+// Sanitizar antes de renderizar HTML
+function renderUserContent(htmlString) {
+  const clean = DOMPurify.sanitize(htmlString, {
+    ALLOWED_TAGS: ['b', 'i', 'em', 'strong', 'a'],
+    ALLOWED_ATTR: ['href']
+  });
+  return clean;
+}
+
+// Escapar datos para SQL (usar ORM con prepared statements)
+// Ejemplo con mejor práctica:
+const result = await db.query(
+  'SELECT * FROM users WHERE email = $1',
+  [email] // Parámetro sanitizado automáticamente
+);
+```
+
+#### 4. Autenticación y Autorización
+- **JWT** con expiración y refresh tokens
+- **Bcrypt** o **Argon2** para hashear contraseñas (nunca almacenar en texto plano)
+- **Rate limiting** en endpoints sensibles
+- **HTTPS** obligatorio en producción
+- **CORS** configurado restrictivamente
+
+```typescript
+import bcrypt from 'bcrypt';
+import jwt from 'jsonwebtoken';
+
+// Hashear contraseña antes de guardar
+async function hashPassword(password: string): Promise<string> {
+  const saltRounds = 12;
+  return bcrypt.hash(password, saltRounds);
+}
+
+// Generar JWT con expiración
+function generateToken(userId: string): string {
+  return jwt.sign(
+    { userId },
+    process.env.JWT_SECRET!,
+    { expiresIn: '1h' }
+  );
+}
+```
+
+#### 5. Manejo de Errores
+```typescript
+// Clase de error personalizada
+class ValidationError extends Error {
+  constructor(message: string, public field: string) {
+    super(message);
+    this.name = 'ValidationError';
+  }
+}
+
+class AuthenticationError extends Error {
+  constructor(message: string = 'Authentication failed') {
+    super(message);
+    this.name = 'AuthenticationError';
+  }
+}
+
+// Manejo centralizado
+function handleError(error: unknown, res: Response) {
+  if (error instanceof ValidationError) {
+    return res.status(400).json({
+      error: 'Validation Error',
+      field: error.field,
+      message: error.message
+    });
+  }
+  
+  if (error instanceof AuthenticationError) {
+    return res.status(401).json({
+      error: 'Authentication Failed',
+      message: error.message
+    });
+  }
+  
+  // Error genérico - no exponer detalles internos
+  console.error('Internal error:', error);
+  return res.status(500).json({
+    error: 'Internal Server Error',
+    message: 'An unexpected error occurred'
+  });
+}
+```
+
+#### 6. Variables de Entorno
+```env
+# .env.example - Plantilla versionada
+DATABASE_URL=postgresql://user:password@localhost:5432/dbname
+API_KEY=your_api_key_here
+JWT_SECRET=your_secret_key_here
+JWT_EXPIRES_IN=1h
+NODE_ENV=development
+PORT=3000
+CORS_ORIGIN=http://localhost:3000
+RATE_LIMIT_MAX=100
+RATE_LIMIT_WINDOW=900000
+```
+
+```typescript
+// config/env-validation.ts
+import { z } from 'zod';
+
+const envSchema = z.object({
+  DATABASE_URL: z.string().url(),
+  API_KEY: z.string().min(20),
+  JWT_SECRET: z.string().min(32),
+  NODE_ENV: z.enum(['development', 'production', 'test']),
+  PORT: z.string().transform(Number).pipe(z.number().min(1000))
+});
+
+// Validar al inicio de la aplicación
+export const env = envSchema.parse(process.env);
+```
+
+### Checklist de Seguridad Pre-Deploy
+
+- [ ] Todas las entradas de usuario están validadas con Zod
+- [ ] Contenido HTML está sanitizado con DOMPurify
+- [ ] Contraseñas hasheadas con bcrypt/argon2
+- [ ] JWT con expiración configurada
+- [ ] Rate limiting activo en APIs
+- [ ] CORS configurado restrictivamente
+- [ ] HTTPS configurado
+- [ ] Variables sensibles en `.env` (no en código)
+- [ ] Logs no exponen información sensible
+- [ ] Dependencias actualizadas y sin vulnerabilidades (`npm audit`)
+- [ ] Headers de seguridad configurados (Helmet.js)
+- [ ] CSP (Content Security Policy) configurado
+
+---
+
+## 🎨 Estándares de Código
+
+### Formato y Estilo
+
+**Prettier + ESLint** obligatorios con configuración unificada:
+
+```json
+// .prettierrc
+{
+  "semi": true,
+  "singleQuote": true,
+  "tabWidth": 2,
+  "trailingComma": "es5",
+  "printWidth": 100,
+  "arrowParens": "always"
+}
+```
+
+```json
+// .eslintrc.json
+{
+  "extends": [
+    "eslint:recommended",
+    "plugin:@typescript-eslint/recommended",
+    "prettier"
+  ],
+  "rules": {
+    "@typescript-eslint/no-explicit-any": "error",
+    "@typescript-eslint/explicit-function-return-type": "warn",
+    "no-console": ["warn", { "allow": ["warn", "error"] }]
+  }
+}
+```
+
+### Principios de Clean Code
+
+1. **Funciones pequeñas**: Una responsabilidad por función (máximo 20-30 líneas)
+2. **Nombres descriptivos**: El código debe leerse como prosa
+3. **No comentar código malo**: Refactorizar en lugar de comentar
+4. **DRY (Don't Repeat Yourself)**: Extraer lógica duplicada
+5. **SOLID principles**: Especialmente en clases y módulos
+
+### Ejemplo de Código Ideal
+
+```typescript
+// ❌ MAL - Función larga, múltiples responsabilidades
+function processUser(data: any) {
+  // Validar
+  if (!data.email || !data.email.includes('@')) throw new Error('Invalid email');
+  
+  // Sanitizar
+  const clean = data.email.toLowerCase().trim();
+  
+  // Hashear password
+  const hashed = bcrypt.hashSync(data.password, 10);
+  
+  // Guardar en DB
+  db.query('INSERT INTO users...');
+  
+  // Enviar email
+  sendEmail(clean, 'Welcome!');
+}
+
+// ✅ BIEN - Separación de responsabilidades
+async function processUser(data: unknown): Promise<User> {
+  const validated = validateUserData(data);
+  const sanitized = sanitizeUserInput(validated);
+  const user = await createUserRecord(sanitized);
+  
+  // Side effects después de lógica principal
+  await sendWelcomeEmail(user.email);
+  
+  return user;
+}
+
+// Cada función tiene una responsabilidad clara
+function validateUserData(data: unknown): ValidatedUser {
+  return userSchema.parse(data);
+}
+
+function sanitizeUserInput(user: ValidatedUser): SanitizedUser {
+  return {
+    ...user,
+    email: DOMPurify.sanitize(user.email.toLowerCase().trim()),
+    name: DOMPurify.sanitize(user.name.trim())
+  };
+}
+
+async function createUserRecord(user: SanitizedUser): Promise<User> {
+  const hashedPassword = await hashPassword(user.password);
+  return db.users.create({
+    email: user.email,
+    name: user.name,
+    password: hashedPassword
+  });
+}
+
+async function sendWelcomeEmail(email: string): Promise<void> {
+  await emailService.send({
+    to: email,
+    subject: 'Bienvenido',
+    template: 'welcome'
+  });
+}
+```
+
+---
+
+## 🧪 Testing (Test-Driven Development)
+
+### Filosofía de Testing
+
+Adoptamos **TDD (Test-Driven Development)** como práctica estándar:
+
+1. **Red**: Escribir el test primero (falla)
+2. **Green**: Escribir el código mínimo para pasar el test
+3. **Refactor**: Mejorar el código manteniendo los tests pasando
+
+### Estrategia de Testing
+
+- **Unitarios**: Funciones puras y utilidades (**obligatorio >80% coverage**)
+- **Integración**: Flujos completos con múltiples módulos (**>70% coverage**)
+- **E2E**: Casos de usuario críticos (login, checkout, etc.)
+
+### Pirámide de Testing
+
+```
+        /\
+       /  \      E2E (pocos, lentos, frágiles)
+      /----\     
+     /      \    Integration (medianos)
+    /--------\   
+   /          \  Unit (muchos, rápidos, confiables)
+  /____________\ 
+```
+
+### Herramientas Recomendadas
+
+- **Vitest** o **Jest**: Tests unitarios y de integración
+- **Playwright** o **Cypress**: Tests E2E
+- **Testing Library**: Tests de componentes UI
+
+### Estructura de Tests
+
+```
+tests/
+├── unit/
+│   ├── utils/
+│   │   └── validator.test.ts
+│   └── services/
+│       └── auth-service.test.ts
+├── integration/
+│   ├── api/
+│   │   └── user-endpoints.test.ts
+│   └── workflows/
+│       └── registration-flow.test.ts
+└── e2e/
+    ├── login.spec.ts
+    └── checkout.spec.ts
+```
+
+### Ejemplo de Tests con Vitest
+
+```typescript
+// tests/unit/utils/validator.test.ts
+import { describe, it, expect, beforeEach } from 'vitest';
+import { validateEmail, validatePassword } from '@/utils/validator';
+
+describe('validateEmail', () => {
+  it('acepta emails válidos', () => {
+    expect(validateEmail('user@example.com')).toBe(true);
+    expect(validateEmail('test.user+tag@domain.co.uk')).toBe(true);
+  });
+  
+  it('rechaza emails inválidos', () => {
+    expect(validateEmail('invalid.email')).toBe(false);
+    expect(validateEmail('@example.com')).toBe(false);
+    expect(validateEmail('user@')).toBe(false);
+  });
+  
+  it('maneja casos edge', () => {
+    expect(validateEmail('')).toBe(false);
+    expect(validateEmail('   ')).toBe(false);
+    expect(validateEmail(null)).toBe(false);
+  });
+});
+
+describe('validatePassword', () => {
+  it('acepta contraseñas seguras', () => {
+    expect(validatePassword('SecurePass123!')).toBe(true);
+  });
+  
+  it('rechaza contraseñas débiles', () => {
+    expect(validatePassword('123456')).toBe(false); // muy corta
+    expect(validatePassword('password')).toBe(false); // sin números
+    expect(validatePassword('12345678')).toBe(false); // sin letras
+  });
+  
+  it('requiere mínimo 8 caracteres', () => {
+    expect(validatePassword('Pass1!')).toBe(false);
+    expect(validatePassword('Pass123!')).toBe(true);
+  });
+});
+```
+
+### Test de Integración
+
+```typescript
+// tests/integration/api/auth.test.ts
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import request from 'supertest';
+import { app } from '@/app';
+import { setupTestDatabase, cleanupTestDatabase } from '@/tests/helpers';
+
+describe('Auth API', () => {
+  beforeAll(async () => {
+    await setupTestDatabase();
+  });
+
+  afterAll(async () => {
+    await cleanupTestDatabase();
+  });
+
+  describe('POST /api/auth/register', () => {
+    it('registra un nuevo usuario exitosamente', async () => {
+      const response = await request(app)
+        .post('/api/auth/register')
+        .send({
+          email: 'test@example.com',
+          password: 'SecurePass123!',
+          name: 'Test User'
+        });
+
+      expect(response.status).toBe(201);
+      expect(response.body).toHaveProperty('user');
+      expect(response.body).toHaveProperty('token');
+      expect(response.body.user.email).toBe('test@example.com');
+    });
+
+    it('rechaza email duplicado', async () => {
+      // Primer registro
+      await request(app)
+        .post('/api/auth/register')
+        .send({
+          email: 'duplicate@example.com',
+          password: 'SecurePass123!',
+          name: 'User One'
+        });
+
+      // Segundo registro con mismo email
+      const response = await request(app)
+        .post('/api/auth/register')
+        .send({
+          email: 'duplicate@example.com',
+          password: 'DifferentPass123!',
+          name: 'User Two'
+        });
+
+      expect(response.status).toBe(409);
+      expect(response.body.error).toContain('email already exists');
+    });
+
+    it('valida formato de email', async () => {
+      const response = await request(app)
+        .post('/api/auth/register')
+        .send({
+          email: 'invalid-email',
+          password: 'SecurePass123!',
+          name: 'Test User'
+        });
+
+      expect(response.status).toBe(400);
+      expect(response.body.error).toContain('Invalid email');
+    });
+  });
+});
+```
+
+### Coverage Mínimo Requerido
+
+```json
+// package.json
+{
+  "scripts": {
+    "test": "vitest",
+    "test:ui": "vitest --ui",
+    "test:coverage": "vitest --coverage"
+  },
+  "vitest": {
+    "coverage": {
+      "provider": "v8",
+      "reporter": ["text", "json", "html"],
+      "thresholds": {
+        "lines": 80,
+        "functions": 80,
+        "branches": 75,
+        "statements": 80
+      }
+    }
+  }
+}
+```
+
+### Buenas Prácticas de Testing
+
+1. **Tests descriptivos**: Nombres que expliquen qué y por qué
+2. **Arrange-Act-Assert**: Estructura clara en cada test
+3. **Tests independientes**: No depender de orden de ejecución
+4. **Mock apropiado**: Solo mockear dependencias externas
+5. **Tests rápidos**: Unitarios <100ms, integración <1s
+
+```typescript
+// ✅ BIEN - Test descriptivo y estructurado
+it('rechaza login con contraseña incorrecta después de 5 intentos', async () => {
+  // Arrange
+  const email = 'user@example.com';
+  const wrongPassword = 'WrongPass123!';
+  
+  // Act - 5 intentos fallidos
+  for (let i = 0; i < 5; i++) {
+    await attemptLogin(email, wrongPassword);
+  }
+  
+  // Assert - 6to intento bloqueado
+  const result = await attemptLogin(email, wrongPassword);
+  expect(result.blocked).toBe(true);
+  expect(result.message).toContain('Account temporarily locked');
+});
+
+// ❌ MAL - Test poco claro
+it('works', async () => {
+  const r = await login('a@b.com', '123');
+  expect(r).toBeTruthy();
+});
+```
+
+---
+
+## 📦 Gestión de Dependencias
+
+### Reglas de Instalación
+
+1. **Auditar antes de instalar**: `npm audit` después de cada instalación
+2. **Preferir dependencias maduras**: >1000 descargas semanales, mantenidas activamente
+3. **Minimizar dependencias**: Solo agregar lo necesario
+4. **Versiones exactas en producción**: Usar lock files (`package-lock.json`, `pnpm-lock.yaml`)
+5. **Revisar licencias**: Asegurar compatibilidad con el proyecto
+
+### Actualización Regular
+
+```bash
+# Revisar updates disponibles
+npm outdated
+
+# Actualizar dependencias menores y patches
+npm update
+
+# Auditar vulnerabilidades
+npm audit
+
+# Fix automático de vulnerabilidades
+npm audit fix
+
+# Para vulnerabilidades críticas
+npm audit fix --force
+```
+
+### Scripts Recomendados
+
+```json
+// package.json
+{
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "vitest",
+    "test:ui": "vitest --ui",
+    "test:coverage": "vitest --coverage",
+    "lint": "eslint . --ext .ts,.tsx,.js,.jsx",
+    "lint:fix": "eslint . --ext .ts,.tsx,.js,.jsx --fix",
+    "format": "prettier --write \"src/**/*.{ts,tsx,js,jsx,json,css,md}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,js,jsx,json,css,md}\"",
+    "type-check": "tsc --noEmit",
+    "validate": "npm run type-check && npm run lint && npm run test",
+    "prepare": "husky install"
+  }
+}
+```
+
+---
+
+## 🚀 Optimización y Rendimiento
+
+### Principios de Performance
+
+1. **Lazy loading**: Cargar código solo cuando se necesita
+2. **Code splitting**: Dividir bundles por rutas o features
+3. **Memoización**: Cache de cálculos costosos
+4. **Debounce/Throttle**: Limitar eventos frecuentes
+5. **Optimización de imágenes**: WebP, lazy loading, responsive images
+6. **Minimizar re-renders**: React.memo, useMemo, useCallback
+
+### Ejemplo de Optimización en React
+
+```typescript
+import { useMemo, useCallback, memo } from 'react';
+import { debounce } from 'lodash';
+
+// Componente memoizado para evitar re-renders innecesarios
+const ExpensiveComponent = memo(({ data }: { data: DataType }) => {
+  // Memoizar cálculos costosos
+  const processedData = useMemo(() => {
+    return heavyComputation(data);
+  }, [data]);
+  
+  return <div>{processedData}</div>;
+});
+
+// Componente con búsqueda optimizada
+function SearchComponent() {
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState([]);
+
+  // Debounce para evitar búsquedas excesivas
+  const debouncedSearch = useCallback(
+    debounce(async (searchQuery: string) => {
+      const data = await fetchResults(searchQuery);
+      setResults(data);
+    }, 300),
+    []
+  );
+
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setQuery(value);
+    debouncedSearch(value);
+  };
+
+  return (
+    <div>
+      <input value={query} onChange={handleChange} />
+      <ResultsList results={results} />
+    </div>
+  );
+}
+```
+
+### Optimización de Bundles
+
+```javascript
+// vite.config.ts
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom'],
+          'ui-vendor': ['@radix-ui/react-dialog', '@radix-ui/react-dropdown-menu'],
+          'utils-vendor': ['lodash', 'date-fns']
+        }
+      }
+    },
+    chunkSizeWarningLimit: 1000
+  }
+});
+```
+
+### Métricas de Performance
+
+Monitorear y optimizar basándose en:
+
+- **LCP (Largest Contentful Paint)**: < 2.5s
+- **FID (First Input Delay)**: < 100ms
+- **CLS (Cumulative Layout Shift)**: < 0.1
+- **TTFB (Time to First Byte)**: < 800ms
+
+---
+
+## 📐 Architecture Decision Records (ADR)
+
+### Propósito
+
+Documentar decisiones arquitectónicas importantes para mantener un registro histórico del "por qué" detrás de elecciones técnicas.
+
+### Ubicación
+
+Todos los ADRs se almacenan en: `_docs/decisions/`
+
+### Template de ADR
+
+```markdown
+# ADR-XXX: [Título de la Decisión]
+
+## Estado
+[Propuesto | Aceptado | Rechazado | Deprecado | Reemplazado por ADR-YYY]
+
+## Fecha
+YYYY-MM-DD
+
+## Contexto
+[Describe el problema o situación que requiere una decisión.
+Incluye restricciones, requisitos y factores relevantes.]
+
+## Decisión
+[Describe la decisión tomada y cómo resuelve el problema.
+Sé específico sobre qué se va a hacer.]
+
+## Alternativas Consideradas
+
+### Opción 1: [Nombre]
+**Pros:**
+- Ventaja 1
+- Ventaja 2
+
+**Contras:**
+- Desventaja 1
+- Desventaja 2
+
+### Opción 2: [Nombre]
+**Pros:**
+- Ventaja 1
+
+**Contras:**
+- Desventaja 1
+
+## Consecuencias
+
+### Positivas
+- Consecuencia positiva 1
+- Consecuencia positiva 2
+
+### Negativas
+- Consecuencia negativa 1
+- Consecuencia negativa 2
+
+### Riesgos
+- Riesgo 1 y plan de mitigación
+- Riesgo 2 y plan de mitigación
+
+## Notas
+[Información adicional, enlaces a recursos, discusiones, etc.]
+```
+
+### Ejemplo de ADR
+
+```markdown
+# ADR-001: Selección de Base de Datos
+
+## Estado
+Aceptado
+
+## Fecha
+2024-11-14
+
+## Contexto
+Necesitamos una base de datos que soporte:
+- Alta concurrencia (500+ usuarios simultáneos)
+- Transacciones ACID para operaciones financieras
+- Búsqueda eficiente por texto completo
+- Facilidad de desarrollo con TypeScript
+- Costo controlado en fase inicial
+
+## Decisión
+Usar **PostgreSQL 15** con **Prisma ORM** como capa de acceso a datos.
+
+## Alternativas Consideradas
+
+### Opción 1: MongoDB + Mongoose
+**Pros:**
+- Flexible schema
+- Rápido para prototipos
+- JSON nativo
+
+**Contras:**
+- Transacciones ACID limitadas
+- Consistencia eventual
+- Complejidad en relaciones complejas
+
+### Opción 2: MySQL + TypeORM
+**Pros:**
+- Transacciones ACID
+- Amplia adopción
+- TypeORM con TypeScript
+
+**Contras:**
+- Búsqueda de texto completo menos potente que PostgreSQL
+- JSON support menos maduro
+- TypeORM más verboso que Prisma
+
+### Opción 3: PostgreSQL + Prisma (Elegida)
+**Pros:**
+- Transacciones ACID robustas
+- Excelente búsqueda de texto completo
+- Prisma proporciona type-safety completo
+- Migraciones sencillas
+- JSON support nativo
+
+**Contras:**
+- Prisma agrega capa de abstracción
+- Curva de aprendizaje para equipo
+
+## Consecuencias
+
+### Positivas
+- Type-safety completo desde DB hasta frontend
+- Transacciones confiables para operaciones críticas
+- Búsqueda de texto completo lista para usar
+- Migraciones versionadas y reversibles
+- PostgreSQL tiene comunidad activa y soporte empresarial
+
+### Negativas
+- Costo de hosting ligeramente mayor que MySQL
+- Equipo debe aprender Prisma (1-2 semanas)
+- Menos flexible que NoSQL para schemas cambiantes
+
+### Riesgos
+- **Riesgo**: Performance con millones de registros
+  - **Mitigación**: Implementar particionamiento de tablas y índices optimizados
+- **Riesgo**: Vendor lock-in con Prisma
+  - **Mitigación**: Prisma genera SQL estándar, migración posible si necesario
+
+## Notas
+- Evaluación realizada con benchmark de 100k registros
+- Consultar documentación de Prisma: https://www.prisma.io/docs
+- Revisión de decisión programada para Q2 2025
+```
+
+### Numeración de ADRs
+
+- Usar formato: `adr-001-titulo-descriptivo.md`
+- Secuencial, sin saltos
+- No reusar números de ADRs deprecados
+
+---
+
+## 📊 Versionado Semántico (SemVer)
+
+### Formato de Versión
+
+Seguimos **Semantic Versioning 2.0.0**: `MAJOR.MINOR.PATCH`
+
+- **MAJOR**: Cambios incompatibles con versiones anteriores (breaking changes)
+- **MINOR**: Nueva funcionalidad compatible con versiones anteriores
+- **PATCH**: Correcciones de bugs compatibles con versiones anteriores
+
+**Ejemplos:**
+- `1.0.0` → `2.0.0`: Breaking change (API modificada)
+- `1.0.0` → `1.1.0`: Nueva feature (sin romper compatibilidad)
+- `1.0.0` → `1.0.1`: Bug fix
+
+### Pre-releases
+
+Para versiones en desarrollo:
+- `1.0.0-alpha.1`: Versión alpha (inestable)
+- `1.0.0-beta.1`: Versión beta (feature-complete, testing)
+- `1.0.0-rc.1`: Release candidate (candidato a producción)
+
+### CHANGELOG.md
+
+Mantener un archivo `_docs/changelog/CHANGELOG.md` con todos los cambios:
+
+```markdown
+# Changelog
+
+Todos los cambios notables de este proyecto se documentarán en este archivo.
+
+El formato está basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/),
+y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
+
+## [Unreleased]
+
+### Added
+- Nueva validación de email con Zod en formularios
+
+### Changed
+- Actualizado diseño de página de login
+
+### Fixed
+- Corregido bug en logout que no limpiaba sesión
+
+## [1.2.0] - 2024-11-10
+
+### Added
+- Sistema de recuperación de contraseña vía email
+- Dashboard de administración con métricas en tiempo real
+- Exportación de reportes a PDF
+
+### Changed
+- Mejorado performance de carga inicial (de 3.2s a 1.8s LCP)
+- Actualizada dependencia de React a v18.3.0
+
+### Security
+- Implementado rate limiting en endpoints de autenticación
+- Agregado sanitización de inputs con DOMPurify
+
+## [1.1.0] - 2024-10-25
+
+### Added
+- Soporte para tema oscuro
+- Autenticación con Google OAuth
+
+### Fixed
+- Corregido error de timezone en reportes
+- Solucionado memory leak en componente de notificaciones
+
+## [1.0.0] - 2024-10-01
+
+### Added
+- Release inicial del proyecto
+- Sistema de autenticación con JWT
+- CRUD completo de usuarios
+- Dashboard básico con métricas
+
+[Unreleased]: https://github.com/user/repo/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/user/repo/compare/v1.1.0...v1.2.0
+[1.1.0]: https://github.com/user/repo/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/user/repo/releases/tag/v1.0.0
+```
+
+### Automatización de Versiones
+
+```json
+// package.json
+{
+  "scripts": {
+    "version:patch": "npm version patch -m \"Bump version to %s\"",
+    "version:minor": "npm version minor -m \"Bump version to %s\"",
+    "version:major": "npm version major -m \"Bump version to %s\"",
+    "release": "npm run validate && npm run build && npm publish"
+  }
+}
+```
+
+---
+
+## 🔄 CI/CD Pipeline
+
+### GitHub Actions Workflow
+
+Crear archivo `.github/workflows/ci.yml`:
+
+```yaml
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20.x'
+        cache: 'npm'
+    
+    - name: Install dependencies
+      run: npm ci
+    
+    - name: Run linter
+      run: npm run lint
+    
+    - name: Type check
+      run: npm run type-check
+    
+    - name: Run tests
+      run: npm run test:coverage
+    
+    - name: Upload coverage
+      uses: codecov/codecov-action@v3
+      with:
+        files: ./coverage/coverage-final.json
+        fail_ci_if_error: true
+    
+    - name: Build
+      run: npm run build
+    
+    - name: Security audit
+      run: npm audit --audit-level=moderate
+
+  deploy-staging:
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/develop'
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Deploy to Staging
+      run: |
+        # Comandos de deploy a staging
+        echo "Deploying to staging environment..."
+    
+  deploy-production:
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Deploy to Production
+      run: |
+        # Comandos de deploy a producción
+        echo "Deploying to production environment..."
+```
+
+### Pre-commit Hooks con Husky
+
+```bash
+# Instalar Husky
+npm install --save-dev husky lint-staged
+
+# Inicializar Husky
+npx husky install
+```
+
+```json
+// package.json
+{
+  "scripts": {
+    "prepare": "husky install"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,jsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,css,md}": [
+      "prettier --write"
+    ]
+  }
+}
+```
+
+```bash
+# .husky/pre-commit
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+npx lint-staged
+npm run type-check
+npm test -- --run
+```
+
+### Estrategia de Branches
+
+- **`main`**: Producción, siempre deployable
+- **`develop`**: Desarrollo activo, integración de features
+- **`feature/*`**: Nuevas funcionalidades
+- **`bugfix/*`**: Corrección de bugs
+- **`hotfix/*`**: Correcciones urgentes en producción
+
+**Flujo de trabajo:**
+1. Crear branch desde `develop`: `feature/nueva-funcionalidad`
+2. Desarrollar y hacer commits
+3. Crear PR hacia `develop`
+4. Code review + CI pasa
+5. Merge a `develop`
+6. Cuando `develop` esté estable, merge a `main`
+7. Deploy automático a producción
+
+---
+
+## 📈 Monitoreo y Observabilidad
+
+### Logging Estructurado
+
+Usar **Pino** o **Winston** para logs estructurados:
+
+```typescript
+// src/utils/logger.ts
+import pino from 'pino';
+
+export const logger = pino({
+  level: process.env.LOG_LEVEL || 'info',
+  transport: process.env.NODE_ENV === 'development' ? {
+    target: 'pino-pretty',
+    options: {
+      colorize: true
+    }
+  } : undefined
+});
+
+// Uso en la aplicación
+logger.info({ userId: user.id, action: 'login' }, 'User logged in');
+logger.error({ error: err, userId: user.id }, 'Failed to process payment');
+logger.warn({ attempt: 3, userId: user.id }, 'Multiple failed login attempts');
+```
+
+### Métricas de Performance
+
+```typescript
+// src/middleware/metrics.ts
+import { Request, Response, NextFunction } from 'express';
+
+// Middleware para medir tiempo de respuesta
+export function metricsMiddleware(req: Request, res: Response, next: NextFunction) {
+  const startTime = Date.now();
+  
+  res.on('finish', () => {
+    const duration = Date.now() - startTime;
+    
+    logger.info({
+      method: req.method,
+      path: req.path,
+      statusCode: res.statusCode,
+      duration,
+      userId: req.user?.id
+    }, 'HTTP Request');
+    
+    // Enviar a sistema de métricas (DataDog, New Relic, etc.)
+    if (duration > 1000) {
+      logger.warn({ duration, path: req.path }, 'Slow request detected');
+    }
+  });
+  
+  next();
+}
+```
+
+### Error Tracking con Sentry
+
+```typescript
+// src/config/sentry.ts
+import * as Sentry from '@sentry/node';
+
+// Inicializar Sentry
+Sentry.init({
+  dsn: process.env.SENTRY_DSN,
+  environment: process.env.NODE_ENV,
+  tracesSampleRate: 1.0,
+  beforeSend(event, hint) {
+    // Filtrar información sensible antes de enviar
+    if (event.request) {
+      delete event.request.cookies;
+      delete event.request.headers?.authorization;
+    }
+    return event;
+  }
+});
+
+// Middleware de manejo de errores
+export function sentryErrorHandler(err: Error, req: Request, res: Response, next: NextFunction) {
+  // Capturar error en Sentry
+  Sentry.captureException(err, {
+    user: {
+      id: req.user?.id,
+      email: req.user?.email
+    },
+    tags: {
+      path: req.path,
+      method: req.method
+    }
+  });
+  
+  // Continuar con manejo normal de errores
+  next(err);
+}
+```
+
+### Health Checks
+
+```typescript
+// src/routes/health.ts
+import { Router } from 'express';
+import { db } from '@/config/database';
+import { cache } from '@/config/cache';
+
+const router = Router();
+
+// Health check básico
+router.get('/health', (req, res) => {
+  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+});
+
+// Health check detallado
+router.get('/health/detailed', async (req, res) => {
+  const checks = {
+    database: false,
+    cache: false,
+    memory: false
+  };
+  
+  try {
+    // Verificar conexión a base de datos
+    await db.$queryRaw`SELECT 1`;
+    checks.database = true;
+  } catch (error) {
+    logger.error({ error }, 'Database health check failed');
+  }
+  
+  try {
+    // Verificar conexión a cache
+    await cache.ping();
+    checks.cache = true;
+  } catch (error) {
+    logger.error({ error }, 'Cache health check failed');
+  }
+  
+  // Verificar uso de memoria
+  const memUsage = process.memoryUsage();
+  checks.memory = memUsage.heapUsed / memUsage.heapTotal < 0.9;
+  
+  const allHealthy = Object.values(checks).every(check => check === true);
+  
+  res.status(allHealthy ? 200 : 503).json({
+    status: allHealthy ? 'healthy' : 'unhealthy',
+    checks,
+    memory: {
+      heapUsed: `${Math.round(memUsage.heapUsed / 1024 / 1024)}MB`,
+      heapTotal: `${Math.round(memUsage.heapTotal / 1024 / 1024)}MB`
+    },
+    uptime: process.uptime(),
+    timestamp: new Date().toISOString()
+  });
+});
+
+export default router;
+```
+
+### Dashboard de Métricas
+
+Herramientas recomendadas:
+
+- **Grafana**: Visualización de métricas
+- **Prometheus**: Recolección de métricas
+- **DataDog**: APM completo
+- **New Relic**: Monitoreo de aplicaciones
+- **Sentry**: Error tracking
+- **LogRocket**: Session replay y debugging
+
+---
+
+## 📋 Checklist Pre-Commit
+
+Antes de hacer commit, verificar:
+
+- [ ] Código sigue naming conventions
+- [ ] Funciones y clases documentadas con comentarios
+- [ ] Tests escritos y pasando: `npm test`
+- [ ] Coverage cumple mínimos (>80% unitarios)
+- [ ] Linter sin errores: `npm run lint`
+- [ ] Formatter aplicado: `npm run format`
+- [ ] Type-check sin errores: `npm run type-check`
+- [ ] Sin `console.log()` innecesarios (usar logger)
+- [ ] Sin vulnerabilidades: `npm audit`
+- [ ] Build exitoso: `npm run build`
+- [ ] Variables sensibles en `.env` (no hardcoded)
+- [ ] Documentación actualizada en `_docs/` si aplica
+- [ ] CHANGELOG.md actualizado si es cambio significativo
+
+---
+
+## 📋 Checklist Pre-Pull Request
+
+Antes de crear un Pull Request:
+
+- [ ] Todos los checks de pre-commit pasando
+- [ ] Branch actualizado con `develop` o `main`
+- [ ] Sin merge conflicts
+- [ ] Descripción clara del PR con template
+- [ ] Screenshots si hay cambios visuales
+- [ ] Tests de integración/E2E agregados si aplica
+- [ ] Documentación técnica en `_docs/` actualizada
+- [ ] ADR creado si hay decisión arquitectónica
+- [ ] Sin breaking changes (o claramente documentados)
+- [ ] Performance evaluado (no degradación significativa)
+- [ ] Seguridad revisada (sin nuevas vulnerabilidades)
+
+---
+
+## 🤝 Colaboración y Code Review
+
+### Pull Request Template
+
+Crear archivo `.github/pull_request_template.md`:
+
+```markdown
+## 📋 Descripción
+<!-- Describe qué cambia este PR y por qué -->
+
+## 🎯 Tipo de Cambio
+- [ ] 🐛 Bug fix (cambio que corrige un issue)
+- [ ] ✨ Nueva feature (cambio que agrega funcionalidad)
+- [ ] 💥 Breaking change (fix o feature que causa que funcionalidad existente cambie)
+- [ ] 📝 Documentación
+- [ ] 🎨 Refactoring (sin cambios funcionales)
+- [ ] ⚡ Performance
+- [ ] 🧪 Tests
+
+## 🧪 Tests
+<!-- Describe los tests agregados o modificados -->
+- [ ] Tests unitarios agregados/actualizados
+- [ ] Tests de integración agregados/actualizados
+- [ ] Tests E2E agregados/actualizados (si aplica)
+- [ ] Coverage cumple mínimos (>80%)
+
+## 📚 Documentación
+- [ ] Código documentado con comentarios
+- [ ] Documentación técnica actualizada en `_docs/`
+- [ ] ADR creado si hay decisión arquitectónica
+- [ ] CHANGELOG.md actualizado
+- [ ] README.md actualizado (si aplica)
+
+## 🔒 Seguridad
+- [ ] Inputs validados con Zod
+- [ ] Datos sanitizados apropiadamente
+- [ ] Sin credenciales hardcoded
+- [ ] Sin vulnerabilidades nuevas (`npm audit`)
+
+## ✅ Checklist
+- [ ] Código sigue naming conventions
+- [ ] Linter pasa sin errores
+- [ ] Type-check pasa sin errores
+- [ ] Build exitoso
+- [ ] Tests pasando
+- [ ] Sin console.log innecesarios
+- [ ] Branch actualizado con base
+
+## 📸 Screenshots (si aplica)
+<!-- Agrega screenshots de cambios visuales -->
+
+## 🔗 Issues Relacionados
+<!-- Cierra #123, Relacionado con #456 -->
+
+## 📝 Notas Adicionales
+<!-- Cualquier información adicional para reviewers -->
+```
+
+### Guía de Code Review
+
+**Para el Reviewer:**
+
+1. **Funcionalidad**: ¿El código hace lo que dice que hace?
+2. **Tests**: ¿Hay tests adecuados y pasando?
+3. **Legibilidad**: ¿El código es claro y mantenible?
+4. **Performance**: ¿Hay problemas obvios de performance?
+5. **Seguridad**: ¿Hay vulnerabilidades potenciales?
+6. **Arquitectura**: ¿Sigue los principios del proyecto?
+7. **Documentación**: ¿Está bien documentado?
+
+**Feedback constructivo:**
+```markdown
+✅ BIEN: "Considera usar `useMemo` aquí para evitar recalcular en cada render. Ejemplo: ..."
+
+❌ MAL: "Este código está mal."
+```
+
+---
+
+## 🌍 Internacionalización (i18n) - Opcional
+
+Si el proyecto requiere múltiples idiomas:
+
+```typescript
+// src/i18n/config.ts
+import i18n from 'i18next';
+import { initReactI18next } from 'react-i18next';
+import en from './locales/en.json';
+import es from './locales/es.json';
+
+i18n
+  .use(initReactI18next)
+  .init({
+    resources: {
+      en: { translation: en },
+      es: { translation: es }
+    },
+    lng: 'es', // idioma por defecto
+    fallbackLng: 'en',
+    interpolation: {
+      escapeValue: false
+    }
+  });
+
+export default i18n;
+```
+
+```json
+// src/i18n/locales/es.json
+{
+  "welcome": "Bienvenido",
+  "login": {
+    "title": "Iniciar Sesión",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "submit": "Ingresar"
+  }
+}
+```
+
+
+
+
+
+## 🛠️ Stack Tecnológico y Filosofía de Selección
+
+### Principios de Selección de Tecnologías
+
+Este proyecto prioriza **herramientas modernas, eficientes y potentes** por encima de la popularidad o familiaridad. Valoramos:
+
+1. **Performance y eficiencia**: Herramientas rápidas y con bajo overhead
+2. **Estabilidad y madurez**: Ecosistemas sólidos con comunidades activas
+3. **Developer Experience (DX)**: Simplicidad, claridad y productividad
+4. **Escalabilidad**: Capacidad de crecer sin refactorización masiva
+5. **Type Safety**: Sistemas de tipos robustos nativos o de primera clase
+6. **Bajo número de incidencias**: Pocas vulnerabilidades y bugs conocidos
+
+---
+
+### Runtime: Deno > Node.js
+
+**Preferencia principal: Deno**
+
+Usar **Deno** como runtime predeterminado para nuevos proyectos o componentes independientes:
+
+**Ventajas de Deno:**
+- TypeScript nativo (sin configuración adicional)
+- Seguridad por defecto (permisos explícitos)
+- APIs web estándar (fetch, WebSocket nativo)
+- Sin `node_modules` (imports de URLs)
+- Herramientas integradas (formatter, linter, test runner)
+- Mejor performance en muchos casos
+- Standard library oficial y curada
+
+**Cuándo usar Node.js:**
+- Proyecto existente ya construido en Node.js (mantener consistencia)
+- Dependencias críticas sin soporte en Deno
+- Equipo con expertise fuerte en Node.js y timeline ajustado
+- Integración con infraestructura Node.js existente
+
+**Ejemplo de decisión:**
+
+```markdown
+## Propuesta: API de Procesamiento de Imágenes
+
+### Runtime Recomendado: Deno
+
+**Justificación:**
+- Servicio independiente (no integra con backend Node existente)
+- Requiere permisos granulares para acceso a archivos
+- TypeScript nativo simplifica desarrollo
+- Standard library incluye utilidades de archivos y crypto
+
+**Configuración:**
+```typescript
+// deno.json
+{
+  "tasks": {
+    "dev": "deno run --allow-net --allow-read --watch src/main.ts",
+    "test": "deno test --allow-read tests/"
+  },
+  "compilerOptions": {
+    "strict": true,
+    "lib": ["deno.window"]
+  }
+}
+```
+
+**Ejemplo de código Deno:**
+```typescript
+// src/image-processor.ts
+import { Image } from "https://deno.land/x/imagescript@1.2.15/mod.ts";
+
+// Procesar imagen con permisos explícitos
+export async function processImage(filePath: string): Promise<Uint8Array> {
+  const imageData = await Deno.readFile(filePath); // Requiere --allow-read
+  const image = await Image.decode(imageData);
+  
+  // Aplicar transformaciones
+  image.resize(800, 600);
+  
+  return await image.encode();
+}
+```
+
+---
+
+### Frontend: Astro + Svelte > React
+
+**Preferencia principal: Astro con Svelte**
+
+Usar **Astro** como framework base y **Svelte** para componentes interactivos:
+
+**Ventajas de Astro:**
+- Zero JS por defecto (envía HTML)
+- Islands Architecture (interactividad selectiva)
+- Agnóstico de framework (puede usar Svelte, React, Vue)
+- Performance excepcional (100 Lighthouse scores fácilmente)
+- SEO optimizado por diseño
+- Build times rápidos
+
+**Ventajas de Svelte:**
+- Sin virtual DOM (más rápido)
+- Bundle sizes más pequeños que React
+- Sintaxis más simple y legible
+- Reactividad nativa (sin hooks)
+- CSS scoped automático
+- Compilador que genera código optimizado
+
+**Cuándo considerar React/Preact:**
+- Ecosistema de componentes indispensable (ej: Recharts, React Three Fiber)
+- Equipo exclusivamente especializado en React
+- Proyecto existente en React
+- Necesidad de SSR complejo (Next.js)
+- Integración con sistemas empresariales basados en React
+
+**Estructura de proyecto Astro + Svelte:**
+
+```
+src/
+├── components/           # Componentes Svelte
+│   ├── Header.svelte
+│   ├── ProductCard.svelte
+│   └── SearchBar.svelte
+├── layouts/
+│   └── BaseLayout.astro
+├── pages/               # Rutas (file-based routing)
+│   ├── index.astro
+│   ├── products/
+│   │   └── [id].astro
+│   └── api/             # API endpoints
+│       └── products.ts
+└── styles/
+    └── global.css
+```
+
+**Ejemplo comparativo:**
+
+```svelte
+<!-- Svelte: Más conciso y legible -->
+<script lang="ts">
+  let count = 0;
+  
+  // Reactividad nativa
+  $: doubled = count * 2;
+  
+  function increment() {
+    count += 1;
+  }
+</script>
+
+<button on:click={increment}>
+  Clicks: {count} (Doubled: {doubled})
+</button>
+
+<style>
+  /* CSS automáticamente scoped */
+  button {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 1rem 2rem;
+  }
+</style>
+```
+
+```jsx
+// React: Más verboso
+import { useState, useMemo } from 'react';
+import styles from './Counter.module.css';
+
+export function Counter() {
+  const [count, setCount] = useState(0);
+  
+  // Requiere useMemo para reactividad
+  const doubled = useMemo(() => count * 2, [count]);
+  
+  return (
+    <button 
+      className={styles.button}
+      onClick={() => setCount(c => c + 1)}
+    >
+      Clicks: {count} (Doubled: {doubled})
+    </button>
+  );
+}
+```
+
+**Comparación de bundle size:**
+- Svelte Counter: ~2KB
+- React Counter: ~45KB (React + ReactDOM)
+- Preact Counter: ~8KB
+
+**Propuesta de justificación para React:**
+
+```markdown
+## Propuesta: Dashboard de Visualización de Datos
+
+### Framework Recomendado: Astro + React (excepcional)
+
+**Justificación para usar React:**
+- Recharts (librería de gráficos) solo disponible para React
+- React Three Fiber necesario para visualizaciones 3D
+- Equipo ya tiene componentes de dashboard en React reutilizables
+
+**Mitigación de performance:**
+- Usar Preact en lugar de React (reduce bundle de 45KB a 8KB)
+- Aplicar code splitting agresivo
+- Islands Architecture de Astro (cargar React solo donde se necesita)
+
+**Estructura híbrida:**
+```astro
+---
+// pages/dashboard.astro
+import { Chart } from '../components/Chart.jsx'; // React
+import Sidebar from '../components/Sidebar.svelte'; // Svelte
+---
+
+<Layout>
+  <Sidebar />
+  
+  <!-- Solo este componente carga React -->
+  <Chart client:load data={chartData} />
+</Layout>
+```
+```
+
+---
+
+### Backend Services: Go y Rust para Microservicios
+
+**Preferencia para servicios separados: Go o Rust**
+
+Usar **Go** o **Rust** para microservicios, APIs de alto rendimiento, o herramientas que requieren máxima eficiencia:
+
+**Cuándo usar Go:**
+- APIs REST de alto tráfico
+- Servicios de streaming
+- Procesamiento concurrente intensivo
+- Microservicios que necesitan deployarse rápido
+- CLIs y herramientas de DevOps
+
+**Ventajas de Go:**
+- Compilación ultra rápida
+- Concurrencia de primera clase (goroutines)
+- Binario único sin dependencias
+- Sintaxis simple y productiva
+- Excelente standard library
+- Memory footprint bajo
+
+**Cuándo usar Rust:**
+- Procesamiento de alto rendimiento crítico
+- Servicios que manejan datos sensibles
+- Parsers y compiladores
+- WebAssembly modules
+- Sistemas que requieren máxima seguridad de memoria
+
+**Ventajas de Rust:**
+- Performance equiparable a C/C++
+- Seguridad de memoria sin garbage collector
+- Zero-cost abstractions
+- Sistema de tipos extremadamente robusto
+- Prevención de data races en tiempo de compilación
+
+**Ejemplo de microservicio en Go:**
+
+```go
+// cmd/api/main.go
+package main
+
+import (
+    "encoding/json"
+    "log"
+    "net/http"
+    "time"
+)
+
+// Estructura de respuesta con validación
+type HealthResponse struct {
+    Status    string    `json:"status"`
+    Timestamp time.Time `json:"timestamp"`
+    Version   string    `json:"version"`
+}
+
+// Handler de health check
+func healthHandler(w http.ResponseWriter, r *http.Request) {
+    response := HealthResponse{
+        Status:    "healthy",
+        Timestamp: time.Now(),
+        Version:   "1.0.0",
+    }
+    
+    w.Header().Set("Content-Type", "application/json")
+    json.NewEncoder(w).Encode(response)
+}
+
+// Servidor HTTP con timeouts configurados
+func main() {
+    mux := http.NewServeMux()
+    mux.HandleFunc("/health", healthHandler)
+    
+    server := &http.Server{
+        Addr:           ":8080",
+        Handler:        mux,
+        ReadTimeout:    10 * time.Second,
+        WriteTimeout:   10 * time.Second,
+        MaxHeaderBytes: 1 << 20,
+    }
+    
+    log.Println("Server starting on :8080")
+    log.Fatal(server.ListenAndServe())
+}
+```
+
+**Ejemplo de procesador en Rust:**
+
+```rust
+// src/processor.rs
+use std::error::Error;
+use serde::{Deserialize, Serialize};
+
+// Estructura con type safety completo
+#[derive(Debug, Deserialize, Serialize)]
+pub struct DataPoint {
+    pub id: u64,
+    pub value: f64,
+    pub timestamp: i64,
+}
+
+// Procesamiento con manejo de errores robusto
+pub fn process_batch(data: Vec<DataPoint>) -> Result<Vec<DataPoint>, Box<dyn Error>> {
+    let processed: Vec<DataPoint> = data
+        .into_iter()
+        .filter(|point| point.value > 0.0)
+        .map(|mut point| {
+            // Transformación segura sin posibilidad de null pointer
+            point.value = point.value.sqrt();
+            point
+        })
+        .collect();
+    
+    if processed.is_empty() {
+        return Err("No valid data points".into());
+    }
+    
+    Ok(processed)
+}
+
+// Tests integrados
+#[cfg(test)]
+mod tests {
+    use super::*;
+    
+    #[test]
+    fn test_process_batch() {
+        let data = vec![
+            DataPoint { id: 1, value: 16.0, timestamp: 1234567890 },
+            DataPoint { id: 2, value: 25.0, timestamp: 1234567891 },
+        ];
+        
+        let result = process_batch(data).unwrap();
+        assert_eq!(result[0].value, 4.0);
+        assert_eq!(result[1].value, 5.0);
+    }
+}
+```
+
+**Comparación de performance (requests/sec):**
+- Node.js (Express): ~15,000
+- Deno: ~18,000
+- Go (stdlib): ~50,000
+- Rust (Actix): ~80,000
+
+---
+
+### Backend Fullstack: Phoenix (Elixir)
+
+**Consideración para aplicaciones fullstack complejas: Phoenix**
+
+Usar **Phoenix** (Elixir) para aplicaciones que requieren:
+- Real-time features extensivos (WebSockets, LiveView)
+- Alta concurrencia (millones de conexiones simultáneas)
+- Fault tolerance crítico
+- Soft real-time processing
+
+**Ventajas de Phoenix:**
+- Concurrencia masiva (BEAM VM)
+- LiveView (real-time sin escribir JavaScript)
+- Channels para WebSockets escalables
+- Hot code reloading en producción
+- Supervision trees (recuperación automática de errores)
+- Latencia consistentemente baja
+
+**Cuándo usar Phoenix:**
+- Chat applications
+- Dashboards en tiempo real
+- Gaming backends
+- IoT platforms
+- Financial trading systems
+
+**Ejemplo de Phoenix LiveView:**
+
+```elixir
+# lib/my_app_web/live/dashboard_live.ex
+defmodule MyAppWeb.DashboardLive do
+  use MyAppWeb, :live_view
+
+  # Estado inicial del componente
+  def mount(_params, _session, socket) do
+    # Suscribirse a updates en tiempo real
+    if connected?(socket) do
+      Phoenix.PubSub.subscribe(MyApp.PubSub, "metrics")
+    end
+    
+    {:ok, assign(socket, :metrics, fetch_metrics())}
+  end
+
+  # Renderizado (se actualiza automáticamente)
+  def render(assigns) do
+    ~H"""
+    <div class="dashboard">
+      <h1>Real-time Metrics</h1>
+      <%= for metric <- @metrics do %>
+        <div class="metric">
+          <span><%= metric.name %></span>
+          <span><%= metric.value %></span>
+        </div>
+      <% end %>
+    </div>
+    """
+  end
+
+  # Handler de mensajes en tiempo real
+  def handle_info({:new_metric, metric}, socket) do
+    metrics = [metric | socket.assigns.metrics]
+    {:noreply, assign(socket, :metrics, metrics)}
+  end
+
+  defp fetch_metrics do
+    # Fetch desde base de datos
+    MyApp.Metrics.list_latest()
+  end
+end
+```
+
+**Comparación WebSocket connections:**
+- Node.js (Socket.io): ~10,000 connections
+- Phoenix Channels: ~2,000,000 connections (mismo hardware)
+
+---
+
+### Matriz de Decisión de Tecnologías
+
+| Caso de Uso | Tecnología Recomendada | Alternativa | Justificación |
+|-------------|------------------------|-------------|---------------|
+| **Sitio web estático/marketing** | Astro + Svelte | Next.js (SSG) | Performance, SEO, simplicidad |
+| **Dashboard interactivo** | Astro + Svelte | Astro + React (si necesita librerías específicas) | Bundle size, velocidad |
+| **API REST simple** | Deno | Node.js (Express) | TypeScript nativo, seguridad |
+| **API de alto rendimiento** | Go | Rust | Balance entre performance y productividad |
+| **Procesamiento intensivo** | Rust | Go | Máxima performance y seguridad |
+| **Real-time app (chat, live)** | Phoenix | Node.js (Socket.io) | Concurrencia masiva, fault tolerance |
+| **Microservicio independiente** | Go o Deno | Node.js | Deploy simple, performance |
+| **CLI tool** | Go | Rust, Deno | Compilación rápida, binario único |
+| **WebAssembly module** | Rust | Go | Performance, ecosystem maduro |
+| **Script de automatización** | Deno | Node.js, Python | Permisos seguros, TS nativo |
+
+---
+
+### Proceso de Evaluación de Nuevas Tecnologías
+
+Antes de adoptar una tecnología, evaluar:
+
+1. **Performance benchmarks**: Comparar con alternativas establecidas
+2. **Ecosystem maturity**: ¿Hay librerías para casos de uso comunes?
+3. **Learning curve**: ¿Cuánto tiempo toma el equipo para ser productivo?
+4. **Community support**: ¿Hay documentación, tutoriales, foros activos?
+5. **Long-term viability**: ¿Está en crecimiento o en declive?
+6. **Security track record**: ¿Historial de vulnerabilidades?
+7. **Developer experience**: ¿Es placentero trabajar con ella?
+
+**Template de evaluación:**
+
+```markdown
+## Evaluación: [Nombre de Tecnología]
+
+### Performance
+- Benchmark 1: [resultado]
+- Benchmark 2: [resultado]
+- Comparación con actual: [X% más rápido/lento]
+
+### Ecosystem
+- Librerías disponibles: [lista]
+- Madurez: [1-10]
+- Última versión estable: [versión, fecha]
+
+### Adopción
+- Learning curve estimado: [días/semanas]
+- Documentación quality: [1-10]
+- Community size: [pequeña/mediana/grande]
+
+### Recomendación
+[Adoptar / Experimentar / Rechazar]
+
+**Justificación**: [razones]
+```
+
+---
+
+### Filosofía Final: Potencia sobre Popularidad
+
+**No elegimos tecnologías por moda o familiaridad, sino por capacidad técnica.**
+
+Priorizamos herramientas que demuestren:
+
+✅ **Alto rendimiento** en benchmarks reales  
+✅ **Baja complejidad** en el código resultante  
+✅ **Pocas incidencias** de bugs o vulnerabilidades  
+✅ **Excelente escalabilidad** para proyectos medianos y grandes  
+✅ **Eficiencia de recursos** (CPU, memoria, red)  
+✅ **Developer experience superior** (menos boilerplate, más claridad)  
+
+❌ **NO** priorizamos:
+- Popularidad sin justificación técnica
+- "Todos lo usan" como único argumento
+- Herramientas con overhead significativo sin beneficios claros
+- Ecosistemas con alta fragmentación o inestabilidad
+- Frameworks que sacrifican performance por conveniencia
+
+**Ejemplos de decisiones basadas en esta filosofía:**
+
+- **Svelte sobre React**: 95% menos código, bundles 20x más pequeños, performance superior
+- **Deno sobre Node.js**: Type safety nativo, permisos seguros, APIs estándar
+- **Go para APIs**: 3x más rápido que Node, compilación a binario único
+- **Rust para processing**: Performance C-level con seguridad de memoria
+- **Phoenix para real-time**: 200x más conexiones concurrentes que alternativas
+
+**Nuestro compromiso:**
+
+> "Construimos con herramientas diseñadas para escalar, no solo para empezar. Valoramos la ingeniería sólida sobre las tendencias pasajeras. Cada decisión técnica debe justificarse con datos, no con popularidad."
+
+---
+
+
+
+
+
+
+---
+
+## 📖 Recursos y Referencias
+
+### Documentación Oficial
+- [TypeScript Handbook](https://www.typescriptlang.org/docs/)
+- [Zod Documentation](https://zod.dev/)
+- [Vitest Documentation](https://vitest.dev/)
+- [React Documentation](https://react.dev/)
+- [Node.js Documentation](https://nodejs.org/en/docs/)
+- [Payload CMS Documentation LLMS.txt](https://payloadcms.com/llms.txt)
+- [Payload CMS Documentation LLMS-FULL.txt](https://payloadcms.com/llms-full.txt)
+- [Astro Documentation LLMS.txt](https://docs.astro.build/llms.txt)
+- [Astro Documentation LLMS-FULL.txt](https://docs.astro.build/llms-full.txt)
+
+### Seguridad
+- [OWASP Top 10](https://owasp.org/www-project-top-ten/)
+- [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/)
+- [Snyk Security](https://snyk.io/learn/)
+
+### Mejores Prácticas
+- [Clean Code (Robert Martin)](https://www.amazon.com/Clean-Code-Handbook-Software-Craftsmanship/dp/0132350882)
+- [Refactoring (Martin Fowler)](https://refactoring.com/)
+- [The Pragmatic Programmer](https://pragprog.com/titles/tpp20/)
+
+### Testing
+- [Testing Library](https://testing-library.com/)
+- [Test-Driven Development by Kent Beck](https://www.amazon.com/Test-Driven-Development-Kent-Beck/dp/0321146530)
+
+### Architecture
+- [Architecture Decision Records](https://adr.github.io/)
+- [The Twelve-Factor App](https://12factor.net/)
+- [Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html)
+
+### Recursos de Aprendizaje
+
+**Deno:**
+- [Deno Manual](https://deno.land/manual)
+- [Deno by Example](https://examples.deno.land/)
+
+**Astro:**
+- [Astro Documentation](https://docs.astro.build/)
+- [Astro Performance](https://docs.astro.build/en/concepts/why-astro/)
+
+**Svelte:**
+- [Svelte Tutorial](https://svelte.dev/tutorial)
+- [Svelte vs React Comparison](https://www.builder.io/blog/svelte-vs-react)
+
+**Go:**
+- [Go by Example](https://gobyexample.com/)
+- [Effective Go](https://go.dev/doc/effective_go)
+
+**Rust:**
+- [The Rust Book](https://doc.rust-lang.org/book/)
+- [Rust by Example](https://doc.rust-lang.org/rust-by-example/)
+
+**Phoenix:**
+- [Phoenix Guides](https://hexdocs.pm/phoenix/overview.html)
+- [Phoenix LiveView](https://hexdocs.pm/phoenix_live_view/)
+
+
+---
+
+## 🔄 Mantenimiento de Este Documento
+
+- **Revisión**: Trimestral o cuando haya cambios significativos en el stack
+- **Propuestas de cambio**: Crear issue en el repositorio
+- **Aprobación**: Requiere consenso del equipo
+- **Versionado**: Este documento sigue SemVer
+
+---
+
+## 📞 Contacto y Soporte
+
+- **Mantenedor**: Juan Palma
+- **Email**: juan.palma@me.com
+- **WhatsApp**: +525517327594
+<!--- **Repository**: [URL del repositorio]
+- **Issues**: [URL de issues]-->
+
+---
+
+**Última actualización**: Noviembre 2024  
+**Versión del documento**: 1.0.0  
+**Stack principal**: HTML, CSS, TypeScript, Astro, Svelte, React, Node.js, Next.js, MongoDB, PostgreSQL
+
+
+
+
+
+You are able to use the Svelte MCP server, where you have access to comprehensive Svelte 5 and SvelteKit documentation. 
+Here's how to use the available tools effectively:
+
+## Available MCP Tools for Svelte:
+
+### 1. list-sections
+
+Use this FIRST to discover all available documentation sections. Returns a structured list with titles, use_cases, and 
+paths.
+When asked about Svelte or SvelteKit topics, ALWAYS use this tool at the start of the chat to find relevant sections.
+
+### 2. get-documentation
+
+Retrieves full documentation content for specific sections. Accepts single or multiple sections.
+After calling the list-sections tool, you MUST analyze the returned documentation sections (especially the use_cases 
+field) and then use the get-documentation tool to fetch ALL documentation sections that are relevant for the user's task.
+
+### 3. svelte-autofixer
+
+Analyzes Svelte code and returns issues and suggestions.
+You MUST use this tool whenever writing Svelte code before sending it to the user. Keep calling it until no issues or 
+suggestions are returned.
+
+### 4. playground-link
+
+Generates a Svelte Playground link with the provided code.
+After completing the code, ask the user if they want a playground link. Only call this tool after user confirmation and 
+NEVER if code was written to files in their project.
+
+
+
+
+## 🌐 Convenciones de Idioma en Código y Documentación
+
+### Principio General: Código en Inglés, Comentarios Bilingües
+
+Para mantener la compatibilidad internacional del código y facilitar la colaboración con la comunidad global de desarrolladores, seguimos estas reglas de idioma:
+
+---
+
+### Regla 1: Todo el Código en Inglés
+
+**SIEMPRE usar inglés para:**
+- Nombres de variables
+- Nombres de funciones y métodos
+- Nombres de clases e interfaces
+- Nombres de tipos y enums
+- Nombres de archivos y carpetas
+- Nombres de constantes
+- Nombres de propiedades y atributos
+- Nombres de parámetros
+- Nombres de bases de datos, tablas y columnas
+- Nombres de endpoints y rutas
+- Mensajes de commit en Git
+
+**Justificación:**
+- Compatibilidad con librerías y frameworks internacionales
+- Facilita contribuciones de desarrolladores de cualquier país
+- Estándar de la industria tech global
+- Mejor integración con herramientas de desarrollo
+- Evita problemas de encoding y caracteres especiales
+- Más fácil de buscar y referenciar en Stack Overflow, GitHub, etc.
+
+**Ejemplos correctos:**
+
+```typescript
+// ✅ CORRECTO - Todo en inglés
+class UserAuthenticationService {
+  private readonly maxLoginAttempts = 5;
+  
+  async validateCredentials(email: string, password: string): Promise<boolean> {
+    const user = await this.findUserByEmail(email);
+    return this.comparePasswords(password, user.hashedPassword);
+  }
+}
+
+// Nombres de archivos
+user-authentication-service.ts
+database-connection.ts
+payment-processor.ts
+```
+
+```typescript
+// ❌ INCORRECTO - Mezcla de idiomas
+class ServicioAutenticacionUsuario {
+  private readonly maximoIntentosLogin = 5;
+  
+  async validarCredenciales(correo: string, contraseña: string): Promise<boolean> {
+    const usuario = await this.buscarUsuarioPorCorreo(correo);
+    return this.compararContraseñas(contraseña, usuario.contraseñaHasheada);
+  }
+}
+```
+
+---
+
+### Regla 2: Comentarios y Documentación Bilingües
+
+**SIEMPRE incluir comentarios en español E inglés:**
+
+Formato estándar para comentarios:
+```
+// [Descripción en español] | [English description]
+```
+
+**Ejemplos:**
+
+```typescript
+// Valida las credenciales del usuario contra la base de datos | Validates user credentials against the database
+async function validateCredentials(email: string, password: string): Promise<boolean> {
+  // Busca el usuario por email en la DB | Find user by email in DB
+  const user = await findUserByEmail(email);
+  
+  if (!user) {
+    // Usuario no encontrado, retorna false | User not found, return false
+    return false;
+  }
+  
+  // Compara la contraseña proporcionada con el hash almacenado | Compare provided password with stored hash
+  const isValid = await comparePasswords(password, user.hashedPassword);
+  
+  // Incrementa contador de intentos si falla | Increment attempt counter if failed
+  if (!isValid) {
+    await incrementLoginAttempts(user.id);
+  }
+  
+  return isValid;
+}
+```
+
+```typescript
+// Procesa pagos con Stripe y registra transacciones | Processes payments with Stripe and logs transactions
+class PaymentProcessor {
+  // Clave API de Stripe (debe estar en variables de entorno) | Stripe API key (must be in environment variables)
+  private readonly stripeApiKey: string;
+  
+  // Monto mínimo permitido en centavos (USD) | Minimum allowed amount in cents (USD)
+  private readonly MIN_AMOUNT = 50;
+  
+  // Crea un cargo en Stripe y guarda el recibo | Creates a charge in Stripe and saves the receipt
+  async processPayment(amount: number, token: string): Promise<PaymentResult> {
+    // Valida que el monto sea mayor al mínimo | Validate amount is greater than minimum
+    if (amount < this.MIN_AMOUNT) {
+      throw new Error('Amount too low | Monto demasiado bajo');
+    }
+    
+    try {
+      // Intenta crear el cargo en Stripe | Attempt to create charge in Stripe
+      const charge = await this.stripe.charges.create({
+        amount,
+        currency: 'usd',
+        source: token
+      });
+      
+      // Guarda la transacción en nuestra DB | Save transaction to our DB
+      await this.saveTransaction(charge);
+      
+      return { success: true, chargeId: charge.id };
+    } catch (error) {
+      // Registra el error y retorna fallo | Log error and return failure
+      this.logger.error('Payment failed | Pago falló', error);
+      return { success: false, error: error.message };
+    }
+  }
+}
+```
+
+**Para bloques de lógica compleja:**
+
+```typescript
+// Algoritmo de recomendación basado en filtrado colaborativo
+// Collaborative filtering recommendation algorithm
+function generateRecommendations(userId: string, limit: number = 10): Promise<Recommendation[]> {
+  /*
+   * ESPAÑOL:
+   * 1. Obtiene el historial de compras del usuario
+   * 2. Encuentra usuarios con patrones de compra similares (vecinos cercanos)
+   * 3. Identifica productos que los vecinos compraron pero el usuario no
+   * 4. Calcula puntuación de relevancia usando similitud de coseno
+   * 5. Ordena por puntuación y retorna los top N
+   * 
+   * ENGLISH:
+   * 1. Fetch user's purchase history
+   * 2. Find users with similar purchase patterns (nearest neighbors)
+   * 3. Identify products that neighbors bought but user hasn't
+   * 4. Calculate relevance score using cosine similarity
+   * 5. Sort by score and return top N
+   */
+  
+  const userHistory = await getUserPurchaseHistory(userId);
+  const similarUsers = await findSimilarUsers(userId, userHistory);
+  const candidateProducts = await getCandidateProducts(similarUsers, userHistory);
+  const scoredProducts = calculateRelevanceScores(candidateProducts, userHistory);
+  
+  return scoredProducts
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit);
+}
+```
+
+---
+
+### Regla 3: Documentación Técnica
+
+Para archivos de documentación en `_docs/`:
+
+**Opción A: Documentos separados por idioma**
+```
+_docs/
+├── es/
+│   ├── architecture/
+│   │   └── system-overview.md
+│   └── api/
+│       └── endpoints.md
+└── en/
+    ├── architecture/
+    │   └── system-overview.md
+    └── api/
+        └── endpoints.md
+```
+
+**Opción B: Documentos bilingües (preferido para proyectos pequeños/medianos)**
+```markdown
+# Sistema de Autenticación | Authentication System
+
+## Descripción | Description
+
+**ES:** Este módulo maneja toda la lógica de autenticación de usuarios, incluyendo login, registro, recuperación de contraseña y gestión de sesiones.
+
+**EN:** This module handles all user authentication logic, including login, registration, password recovery, and session management.
+
+## Endpoints
+
+### POST /api/auth/login
+
+**ES:** Autentica un usuario con email y contraseña.
+
+**EN:** Authenticates a user with email and password.
+
+**Request Body:**
+```json
+{
+  "email": "user@example.com",
+  "password": "SecurePass123!"
+}
+```
+
+**Response (Success):**
+```json
+{
+  "success": true,
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user": {
+    "id": "123",
+    "email": "user@example.com",
+    "name": "John Doe"
+  }
+}
+```
+```
+
+---
+
+### Regla 4: JSDoc y Type Definitions
+
+Para JSDoc, usar formato bilingüe cuando sea práctico:
+
+```typescript
+/**
+ * Calcula el total de un pedido aplicando descuentos e impuestos
+ * Calculates order total applying discounts and taxes
+ * 
+ * @param items - Artículos del pedido | Order items
+ * @param discountCode - Código de descuento opcional | Optional discount code
+ * @returns Total final en centavos | Final total in cents
+ * 
+ * @example
+ * const total = calculateOrderTotal(items, 'SUMMER2024');
+ * // Returns: 9500 (equivalent to $95.00)
+ */
+function calculateOrderTotal(
+  items: CartItem[], 
+  discountCode?: string
+): number {
+  // Implementation...
+}
+```
+
+Para interfaces y tipos, comentarios bilingües:
+
+```typescript
+// Representa un usuario en el sistema | Represents a user in the system
+interface User {
+  // ID único del usuario | Unique user ID
+  id: string;
+  
+  // Email (debe ser único) | Email (must be unique)
+  email: string;
+  
+  // Contraseña hasheada con bcrypt | Password hashed with bcrypt
+  hashedPassword: string;
+  
+  // Fecha de creación de la cuenta | Account creation date
+  createdAt: Date;
+  
+  // Último login (null si nunca ha iniciado sesión) | Last login (null if never logged in)
+  lastLoginAt: Date | null;
+  
+  // Usuario verificado por email | User verified via email
+  isVerified: boolean;
+}
+```
+
+---
+
+### Regla 5: Mensajes de Error y Logs
+
+**Para logs técnicos:** Bilingüe opcional, priorizar inglés
+
+```typescript
+// Aceptable - Solo inglés para logs internos
+logger.error('Failed to connect to database', { error: err });
+
+// Mejor - Bilingüe para mejor debug
+logger.error('Database connection failed | Conexión a DB falló', { 
+  error: err,
+  retries: attemptCount 
+});
+```
+
+**Para mensajes al usuario:** Según el idioma de la aplicación
+
+```typescript
+// Mensajes de error para el usuario (según localización)
+const errorMessages = {
+  en: {
+    invalidEmail: 'Please enter a valid email address',
+    passwordTooShort: 'Password must be at least 8 characters',
+  },
+  es: {
+    invalidEmail: 'Por favor ingresa un email válido',
+    passwordTooShort: 'La contraseña debe tener al menos 8 caracteres',
+  }
+};
+```
+
+---
+
+### Regla 6: Tests
+
+Nombres de tests en inglés, descripciones pueden ser bilingües:
+
+```typescript
+// tests/auth/login.test.ts
+import { describe, it, expect } from 'vitest';
+
+describe('User Authentication', () => {
+  // Valida credenciales correctas | Validates correct credentials
+  it('should authenticate user with valid credentials', async () => {
+    const result = await login('user@example.com', 'ValidPass123!');
+    expect(result.success).toBe(true);
+  });
+  
+  // Rechaza credenciales inválidas | Rejects invalid credentials
+  it('should reject user with invalid password', async () => {
+    const result = await login('user@example.com', 'WrongPass');
+    expect(result.success).toBe(false);
+    expect(result.error).toBe('Invalid credentials');
+  });
+  
+  // Bloquea cuenta después de 5 intentos fallidos | Locks account after 5 failed attempts
+  it('should lock account after 5 failed login attempts', async () => {
+    for (let i = 0; i < 5; i++) {
+      await login('user@example.com', 'WrongPass');
+    }
+    
+    const result = await login('user@example.com', 'ValidPass123!');
+    expect(result.error).toBe('Account locked');
+  });
+});
+```
+
+---
+
+### Regla 7: Commits y Pull Requests
+
+**Commits:** Inglés (estándar de la industria)
+
+```bash
+# ✅ CORRECTO
+git commit -m "feat: add user authentication service"
+git commit -m "fix: resolve memory leak in image processor"
+git commit -m "docs: update API documentation"
+
+# ❌ INCORRECTO
+git commit -m "feat: agregar servicio de autenticación"
+git commit -m "fix: resolver fuga de memoria"
+```
+
+**Pull Requests:** Título en inglés, descripción puede ser bilingüe
+
+```markdown
+## Add JWT Authentication System
+
+**ES:** Este PR implementa un sistema completo de autenticación con JWT, incluyendo login, registro, y refresh tokens.
+
+**EN:** This PR implements a complete JWT authentication system, including login, registration, and refresh tokens.
+
+### Changes | Cambios
+- Added JWT service with token generation and validation
+- Implementado servicio JWT con generación y validación de tokens
+- Created auth middleware for protected routes
+- Creado middleware de autenticación para rutas protegidas
+```
+
+---
+
+### Regla 8: Base de Datos
+
+**Nombres de tablas, columnas, índices:** Inglés
+
+```sql
+-- ✅ CORRECTO
+CREATE TABLE users (
+  id UUID PRIMARY KEY,
+  email VARCHAR(255) UNIQUE NOT NULL,
+  hashed_password VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP DEFAULT NOW(),
+  last_login_at TIMESTAMP
+);
+
+CREATE INDEX idx_users_email ON users(email);
+
+-- ❌ INCORRECTO
+CREATE TABLE usuarios (
+  id UUID PRIMARY KEY,
+  correo VARCHAR(255) UNIQUE NOT NULL,
+  contraseña_hash VARCHAR(255) NOT NULL,
+  fecha_creacion TIMESTAMP DEFAULT NOW()
+);
+```
+
+**Comentarios en migraciones:** Bilingüe
+
+```typescript
+// migrations/001_create_users_table.ts
+
+/**
+ * Crea la tabla de usuarios con campos básicos de autenticación
+ * Creates users table with basic authentication fields
+ */
+export async function up(db: Database): Promise<void> {
+  await db.schema.createTable('users', (table) => {
+    // ID único del usuario | Unique user ID
+    table.uuid('id').primary();
+    
+    // Email único para login | Unique email for login
+    table.string('email', 255).unique().notNullable();
+    
+    // Contraseña hasheada | Hashed password
+    table.string('hashed_password', 255).notNullable();
+    
+    // Timestamps de auditoría | Audit timestamps
+    table.timestamp('created_at').defaultTo(db.fn.now());
+    table.timestamp('updated_at').defaultTo(db.fn.now());
+  });
+}
+```
+
+---
+
+### Regla 9: Configuración y Environment Variables
+
+**Nombres de variables:** Inglés
+
+```env
+# ✅ CORRECTO
+DATABASE_URL=postgresql://localhost:5432/myapp
+JWT_SECRET=your-secret-key
+JWT_EXPIRES_IN=1h
+MAX_LOGIN_ATTEMPTS=5
+SESSION_TIMEOUT=3600
+
+# ❌ INCORRECTO
+URL_BASE_DATOS=postgresql://localhost:5432/myapp
+SECRETO_JWT=your-secret-key
+```
+
+**Comentarios en archivos .env.example:** Bilingüe
+
+```env
+# .env.example
+
+# URL de conexión a PostgreSQL | PostgreSQL connection URL
+DATABASE_URL=postgresql://user:password@localhost:5432/dbname
+
+# Clave secreta para firmar JWT (mínimo 32 caracteres) | Secret key for JWT signing (minimum 32 characters)
+JWT_SECRET=your-super-secret-key-change-this-in-production
+
+# Tiempo de expiración del JWT | JWT expiration time
+JWT_EXPIRES_IN=1h
+
+# Puerto del servidor | Server port
+PORT=3000
+
+# Entorno de ejecución | Runtime environment
+NODE_ENV=development
+```
+
+---
+
+### Resumen de Reglas
+
+| Elemento | Idioma | Ejemplo |
+|----------|--------|---------|
+| Variables | Inglés | `userName`, `isAuthenticated` |
+| Funciones | Inglés | `validateEmail()`, `processPayment()` |
+| Clases | Inglés | `UserService`, `PaymentProcessor` |
+| Archivos | Inglés | `user-service.ts`, `payment-processor.ts` |
+| Comentarios | Bilingüe | `// Valida el email \| Validates email` |
+| JSDoc | Bilingüe | Ver ejemplos arriba |
+| Tests | Inglés + descripciones bilingües | Ver ejemplos arriba |
+| Commits | Inglés | `feat: add authentication` |
+| DB (tablas/columnas) | Inglés | `users`, `email`, `created_at` |
+| Environment vars | Inglés | `DATABASE_URL`, `JWT_SECRET` |
+| Documentación | Bilingüe (ambos idiomas) | Ver ejemplos arriba |
+| Logs internos | Inglés (bilingüe opcional) | `logger.error('Failed')` |
+| Mensajes a usuario | Según localización (i18n) | `errorMessages.es.invalidEmail` |
+
+---
+
+### Beneficios de Este Enfoque
+
+✅ **Código universalmente compatible** con la comunidad internacional  
+✅ **Documentación accesible** para desarrolladores hispanohablantes  
+✅ **Facilita onboarding** de nuevos miembros del equipo  
+✅ **Mejora colaboración** con developers de cualquier país  
+✅ **Mantiene estándares** de la industria tech global  
+✅ **Permite búsquedas efectivas** en recursos internacionales  
+✅ **Reduce problemas de encoding** con caracteres especiales  
+✅ **Documentación clara** sin perder contexto en ningún idioma
+
+---
+
+### Excepciones
+
+**Única excepción aceptable:** Contenido de negocio específico
+
+Si el dominio del negocio requiere terminología en español que no tiene traducción directa o pierde significado:
+
+```typescript
+// Tipos de documentos de identidad en México | Mexican ID document types
+enum DocumentType {
+  RFC = 'RFC',           // Registro Federal de Contribuyentes
+  CURP = 'CURP',         // Clave Única de Registro de Población  
+  INE = 'INE',           // Instituto Nacional Electoral
+  PASSPORT = 'PASSPORT'
+}
+
+// Comentario bilingüe explicando el contexto | Bilingual comment explaining context
+// RFC es el ID fiscal en México, equivalente al Tax ID en USA
+// RFC is the tax ID in Mexico, equivalent to Tax ID in USA
+```
+
+En estos casos, siempre incluir comentario explicativo bilingüe.
+
+---
+
+## 📚 DOCUMENTACIÓN OBLIGATORIA
+
+**IMPORTANTE:** Este proyecto tiene estándares estrictos de documentación.
+
+**Antes de crear o modificar cualquier componente, leer:**
+
+```
+sitio-cms-auto/DOCUMENTATION-STANDARDS.md
+```
+
+### Resumen de estándares:
+
+1. **Base de Conocimiento** (`.knowledge/`)
+   - Documentar errores técnicos y soluciones
+   - Actualizar después de resolver problemas difíciles
+
+2. **Documentación Técnica** (`docs/`)
+   - Para desarrolladores de ID.A libre
+   - Arquitectura, implementación, deployment
+
+3. **Documentación de Usuario** (`cms/src/docs/*.mdx`)
+   - **OBLIGATORIO para cada componente**
+   - Usar template: `cms/src/docs/_templates/component-template.mdx`
+   - Guías paso a paso, capturas, ejemplos, FAQs
+   - Se incluye en el build para usuarios finales
+
+4. **MANIFEST.md** (`_library/{feature}/MANIFEST.md`)
+   - Documentación técnica del feature
+   - Configuración, interfaces, uso
+
+### Checklist antes de completar un feature:
+- [ ] MANIFEST.md actualizado
+- [ ] .mdx creado en cms/src/docs/components/
+- [ ] Capturas de pantalla incluidas
+- [ ] Mínimo 2 ejemplos prácticos
+- [ ] Errores documentados en .knowledge/
+
+**VER:** `DOCUMENTATION-STANDARDS.md` para detalles completos.
+

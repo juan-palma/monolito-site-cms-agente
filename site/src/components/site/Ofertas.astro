@@ -1,0 +1,20 @@
+---
+import SectionNoMargin from "../../_core/layouts/SectionNoMargin.astro";
+import { cmsCollections } from "../../actions/cmsCollections";
+import SliderServer from "../ui/SliderServer.astro";
+//import  { generateResponsiveBackground }  from "../../lib/imageCssFilter";
+import "./Ofertas.css";
+
+const { data } = Astro.props;
+//const gradienteStyle = generateResponsiveBackground(data?.fondo_gradiente?.sizes, 'webp', '#inicio .backFull .gradiente');
+
+const region = (Astro.currentLocale || "es-MX") as "es-MX";
+const sliders = await cmsCollections.get('sliders', data?.settings?.categoria, region);
+
+//console.log(html);
+//console.log(data);
+---
+
+<SectionNoMargin id="ofertas">
+	<SliderServer {sliders} options={{size:'60vw', slider:{}, settings:data?.settings }}/>
+</SectionNoMargin>

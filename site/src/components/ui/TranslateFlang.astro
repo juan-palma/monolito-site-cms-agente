@@ -1,0 +1,13 @@
+---
+interface Props {
+	codigos: string[]
+	defaultLeng: string
+}
+
+const { codigos, defaultLeng } = Astro.props;
+---
+
+{codigos.map((data) => {
+	return <link rel="alternate" hreflang={data} href={Astro.site + data + "/"} />;
+})}
+<link rel="alternate" hreflang="x-default" href={Astro.site + defaultLeng + "/"} />

@@ -1,0 +1,27 @@
+---
+import { getPayload } from 'payload';
+import { config } from 'cms';
+import Layout from "../../_core/layouts/Layout.astro";
+import PopUp from '../../components/ui/PopUp.svelte';
+//import type { server } from '../../actions';
+
+const payload = await getPayload({ config });
+const region = (Astro.currentLocale || "es-MX") as "es-MX";
+
+const [dataSystem, dataGlobal, data, dataFooter, contacts, banners] = await Promise.all([
+  payload.findGlobal({ slug: 'system'}),
+  payload.findGlobal({ slug: 'general-site', locale: region }),
+  payload.findGlobal({ slug: 'PageHome', locale: region }),
+  payload.findGlobal({ slug: 'footer', locale: region }),
+  payload.find({ collection: 'contacts', locale: region }),
+  payload.find({ collection: 'banners', locale: region })
+]);
+
+//console.log(dataSystem);
+---
+
+<!doctype html>
+<html lang={region} class="no-js">
+	<Layout dataSystem{dataSystem} dataGlobal={dataGlobal} data={data} dataFooter={dataFooter} dataContacts={contacts} dataBanners={banners} />
+  <PopUp client:idle={{timeout: 1500}} />
+</html>

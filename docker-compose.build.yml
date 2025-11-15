@@ -1,0 +1,34 @@
+# docker-compose.prod.yml
+name: ${APP_NAME}
+
+services:
+  monorepo:
+    image: "${APP_NAME}:${DOCKER_IMAGE_TAG:-latest}"
+    container_name: "${APP_NAME}"
+    hostname: "idalibre"
+    env_file:
+      - .env.build.embed
+
+    build:
+      context: .
+      dockerfile: "${DOCKERFILE_NAME}"
+      args:
+        - NODE_ENV=${NODE_ENV}
+        - PAYLOAD_SECRET=${PAYLOAD_SECRET}
+        - DATABASE_URI=${DATABASE_URI}
+        - PAYLOAD_PUBLIC_SERVER_URL=${PAYLOAD_PUBLIC_SERVER_URL}
+        - APP_PORT_PAYLOAD=${APP_PORT_PAYLOAD}
+        - ASTRO_SITE=${ASTRO_SITE}
+        - APP_PORT_ASTRO=${APP_PORT_ASTRO}
+
+    ports:
+      - "127.0.0.1:${APP_PORT_PAYLOAD}:3000"
+      - "127.0.0.1:${APP_PORT_ASTRO}:4321"
+    volumes:
+      - ${DIR_MEDIA}:/app/cms/media
+    networks:
+      - mongodb8_shared_network
+
+networks:
+  mongodb8_shared_network:
+    external: true

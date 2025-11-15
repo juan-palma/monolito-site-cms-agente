@@ -1,0 +1,50 @@
+---
+import Section from "../../_core/layouts/Section.astro";
+import { renderLexicalToHTML } from '../../utils/renderLexicalToHTML';
+import { cmsCollections } from "../../actions/cmsCollections";
+import TagPicture from "../../_core/ui/TagPicture.astro";
+import "./Antojo.css";
+
+const { data } = Astro.props
+
+const region = (Astro.currentLocale || "es-MX") as "es-MX";
+const menu = await cmsCollections.get('menu', data?.areas, region);
+const html = renderLexicalToHTML(data?.text);
+const htmlEnd = renderLexicalToHTML(data?.textIconoEnd);
+//console.log(menu);
+---
+
+
+<Section id="antojo" className="z-1 bg-white">
+	<div class="mainContain">
+		<div class="sectionSpace"></div>
+		<div class="mainBoxInfo w-full flex flex-col items-center">
+			<h2 class="style2 text-center idaAniFade fadeInOnScroll" data-direccion="izquierda" data-duracion="1" >
+				{data?.h2}
+			</h2>
+			{html && html !== "" && <div class="info mt-4 mb-6" set:html={html}></div>}
+
+			<div class="menuGlobalWrap w-full pt-8 pb-10 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-10">
+				{menu?.docs && menu.docs.length > 0 && menu.docs.map(m => 
+					<div class="menuItem flex flex-col gap-4">
+						<figure class="w-full">
+							<TagPicture imageData={m?.imagePrincipal} options={{size:'85vw'}} />
+						</figure>
+						<div class="miniInfo w-full flex gap-5 justify-between">
+							<p class="prodName">{m.name}</p>
+							<p class="precio text-(--ida-color-main-first) font-bold">{`$${m.precio.toFixed(2)}`}</p>
+						</div>
+					</div>
+				)}
+			</div>
+
+			<div class="end text-center flex flex-col items-center">
+				<figure class="w-[80px]">
+					<TagPicture imageData={data?.images?.decorador} options={{size:'25vw'}} />
+				</figure>
+				<div class="info mt-4 text-(--ida-color-main-first)" set:html={htmlEnd}></div>
+			</div>
+		</div>
+		<div class="sectionSpace"></div>
+	</div>
+</Section>

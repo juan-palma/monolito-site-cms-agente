@@ -1,0 +1,42 @@
+---
+import Section from "../../_core/layouts/Section.astro";
+import { renderLexicalToHTML } from "../../utils/renderLexicalToHTML";
+import "./Historia.css";
+import TagPicture from "../../_core/ui/TagPicture.astro";
+
+const { data } = Astro.props;
+const html = renderLexicalToHTML(data?.text);
+//console.log(data.images);
+---
+<div class="boxWrapNoLimit bg-(--ida-color-main-first) z-1 flex justify-center p-3">
+	<div class="text-center boxWrapLimit">
+		<p>{data?.saludo}</p>
+	</div>
+</div>
+<Section id="historia" className="z-1 bg-white">
+	<div class="mainContain">
+		<div class="sectionSpace"></div>
+		<div class="flex flex-col gap-8 md:flex-row md:gap-12">
+			<div class="md:basis-4/10">
+				<div class="contanerInfo text-center">
+					<h2
+						class="style2 idaAniFade fadeInOnScroll"
+						data-direccion="abajo"
+						data-duracion="1"
+					>
+						{data?.h2}
+					</h2>
+					<div class="info flex flex-col gap-6 items-center" set:html={html} />
+				</div>
+			</div>
+			<div class="md:basis-6/10 grid grid-cols-2 gap-4 idaAniFade idaAniFadeGrupo" data-grupo="fadeItem" >
+				{data?.images && data?.images.map(i => (
+					<figure class="fadeInOnScroll fadeItem">
+						<TagPicture imageData={i.image} options={{size:'33vw', loading: "eager", fetchpriority: "high"}} />
+					</figure>
+				))}
+			</div>
+		</div>
+		<div class="sectionSpace"></div>
+	</div>
+</Section>
